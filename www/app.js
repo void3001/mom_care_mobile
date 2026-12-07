@@ -105,8 +105,8 @@ function setConnected(state, customText) {
 }
 
 // ── APP VERSION, DIRECT API CONFIG & CORS-FREE HTTP ─────────────────────────
-const APP_BUILTIN_VERSION = '1.0.0';
-const APP_BUILTIN_VERSION_CODE = 1;
+const APP_BUILTIN_VERSION = '2.0.0';
+const APP_BUILTIN_VERSION_CODE = 2;
 const MOMCARE_DEFAULTS = window.MOMCARE_DEFAULTS || {};
 const DEFAULT_OTA_MANIFEST_URL = MOMCARE_DEFAULTS.otaManifestUrl || 'https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json';
 
@@ -274,7 +274,7 @@ window.openBackendConfigModal = async function(focusSection) {
 
   if (aiCfg.hasBuiltIn && !aiCfg.hasOverride && $('aiConfigStatus')) {
     $('aiConfigStatus').style.color = '#4ade80';
-    $('aiConfigStatus').textContent = '🔒 Built-in Groq AI key is active and hidden inside the app.';
+    $('aiConfigStatus').innerHTML = `${lucideIcon('lock', 13)} Built-in Groq AI key is active and hidden inside the app.`;
   }
 
   if (modal) modal.classList.remove('hidden');
@@ -850,8 +850,8 @@ async function postBackendTelegram(endpoint, payload, alertLabel, directMessageT
   }
 
   if (isCapacitorNative && !momcareBackendUrl) {
-    const msg = 'Configure Telegram Bot Token & Chat ID in ⚙️ Settings.';
-    console.warn(`⚠️ Cannot send ${alertLabel}: ${msg}`);
+    const msg = 'Configure Telegram Bot Token & Chat ID in API Settings.';
+    console.warn(`Cannot send ${alertLabel}: ${msg}`);
     addAlert(`Telegram ${alertLabel} skipped: ${msg}`, 'warning');
     return { ok: false, error: msg };
   }
@@ -1572,7 +1572,7 @@ function updateBleBannerState(connected) {
 
 function setBleButtonLabel(label) {
   if (!btnConnectBLE) return;
-  btnConnectBLE.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5-10 10"/></svg> ${label}`;
+  btnConnectBLE.innerHTML = `${lucideIcon('bluetooth', 15)} <span>${label}</span>`;
 }
 
 function resetBleStateToStandby() {
@@ -1591,11 +1591,10 @@ function resetBleStateToStandby() {
   bleRxChunks = 0;
   bleValidPackets = 0;
   updateBleBannerState(false);
-  setConnected('error');
-  statusText.textContent = 'BLE Disconnected (Standby)';
+  refreshStandbyStatusLabel();
   if (btnConnectBLE) {
-    btnConnectBLE.style.display = 'flex';
-    setBleButtonLabel('Connect BLE');
+    btnConnectBLE.style.display = 'inline-flex';
+    setBleButtonLabel('BLE');
   }
 
   // Reset all live values strictly to 0
@@ -1786,11 +1785,10 @@ window.connectNativeBleDevice = async function(deviceId) {
 
     isBleConnected = true;
     updateBleBannerState(true);
-    setConnected('connected');
-    statusText.textContent = 'MomCare Connected (Android BLE)';
+    setConnected('connected', 'BLE Live');
     if (btnConnectBLE) {
-      btnConnectBLE.style.display = 'flex';
-      setBleButtonLabel('Disconnect BLE');
+      btnConnectBLE.style.display = 'inline-flex';
+      setBleButtonLabel('Disconnect');
     }
     const liveDot = document.querySelector('#liveIndicator .live-dot');
     if (liveDot) { liveDot.style.background = '#3b82f6'; liveDot.style.boxShadow = '0 0 8px #3b82f6'; }
@@ -2079,12 +2077,12 @@ function updateAIEngine(data, hist) {
     
     document.getElementById('aiNutritionFocus').textContent = nutrition.focus;
     
-    let recsHTML = nutrition.recommendations.map(r => `<li>✅ ${r}</li>`).join('');
+    let recsHTML = nutrition.recommendations.map(r => `<li>${lucideIcon('check-circle-2', 13)} ${r}</li>`).join('');
     if (nutrition.limits && nutrition.limits.length > 0) {
-       recsHTML += nutrition.limits.map(l => `<li>⛔ Limit: ${l}</li>`).join('');
+       recsHTML += nutrition.limits.map(l => `<li>${lucideIcon('ban', 13)} Limit: ${l}</li>`).join('');
     }
     if (!medTaken) {
-       recsHTML = `<li style="color:var(--accent-amber);font-weight:600;">⚠️ Reminder: Please take your prescribed prenatal vitamins today.</li>` + recsHTML;
+       recsHTML = `<li style="color:var(--accent-amber);font-weight:600;">${lucideIcon('alert-triangle', 13)} Reminder: Please take your prescribed prenatal vitamins today.</li>` + recsHTML;
     }
     
     document.getElementById('aiNutritionRecs').innerHTML = recsHTML;
@@ -2482,85 +2480,290 @@ window.refreshHospitalReportPreview = function() {
 
 window.openExportReportModal = function() {
   refreshHospitalReportPreview();
+  const statusEl = document.getElementById('reportExportStatus');
+  if (statusEl) statusEl.textContent = '';
   openModal('exportReportModal');
+};
+
+function buildPlainReportSummaryText() {
+  const f = getReportFormValues();
+  const s = sessionTelemetry;
+  const hasSamples = s.samples > 0;
+  const avgBpm = s.bpmCount > 0 ? (s.bpmSum / s.bpmCount) : 0;
+  const avgTemp = s.tempCount > 0 ? (s.tempSum / s.tempCount) : 0;
+  const avgPiezo = hasSamples ? (s.piezoSum / s.samples) : 0;
+  const avgMotion = hasSamples ? (s.motionSum / s.samples) : 0;
+  const kicksTotal = hasSamples ? Math.max(s.kicksLatest, s.kicksMax) : 0;
+  const avgSpo2 = avgBpm > 0 ? deriveSpo2(avgBpm) : 0;
+  const estBp = avgBpm > 0 ? deriveBp(avgBpm, avgMotion) : '-- / --';
+  const durationStr = (s.startTime && s.lastTime) ? formatDuration(Math.max(1000, s.lastTime - s.startTime)) : '0s';
+
+  return [
+    `MOMCARE 360 — MATERNAL CLINICAL REPORT`,
+    `Hospital: ${f.hospitalName}`,
+    `Patient: ${f.patientName} (${f.patientMeta})`,
+    `Doctor: ${f.doctorName}`,
+    `Date: ${new Date().toLocaleDateString('en-IN')} ${new Date().toLocaleTimeString('en-IN')}`,
+    `Session: ${s.samples} packets (${durationStr})`,
+    ``,
+    `1. Maternal Heart Rate: ${avgBpm > 0 ? avgBpm.toFixed(1) + ' BPM' : '--'} (Target: ${f.bpmRange})`,
+    `2. Core Body Temperature: ${avgTemp > 0 ? avgTemp.toFixed(2) + ' C' : '--'} (Target: ${f.tempRange})`,
+    `3. Piezo Impact Force: ${hasSamples ? avgPiezo.toFixed(1) + ' raw (Peak ' + s.piezoMax.toFixed(1) + ')' : '--'}`,
+    `4. Fetal Kick Count: ${hasSamples ? kicksTotal + ' kicks' : '--'} (Target: ${f.kickRange})`,
+    `5. Motion & Fall Vector: ${hasSamples ? avgMotion.toFixed(2) + ' G (Falls: ' + s.fallEvents + ')' : '--'}`,
+    `6. Derived SpO2 & Est. BP: ${avgSpo2 > 0 ? avgSpo2 + '% | ' + estBp + ' mmHg' : '--'}`,
+    `7. Medication Adherence: ${isMedsTaken ? 'TAKEN' : 'PENDING'}`
+  ].join('\n');
+}
+
+function buildVectorHospitalReportPdf(jsPDF) {
+  const f = getReportFormValues();
+  const s = sessionTelemetry;
+  const hasSamples = s.samples > 0;
+  const avgBpm = s.bpmCount > 0 ? (s.bpmSum / s.bpmCount) : 0;
+  const avgTemp = s.tempCount > 0 ? (s.tempSum / s.tempCount) : 0;
+  const avgPiezo = hasSamples ? (s.piezoSum / s.samples) : 0;
+  const avgMotion = hasSamples ? (s.motionSum / s.samples) : 0;
+  const kicksTotal = hasSamples ? Math.max(s.kicksLatest, s.kicksMax) : 0;
+  const avgSpo2 = avgBpm > 0 ? deriveSpo2(avgBpm) : 0;
+  const estBp = avgBpm > 0 ? deriveBp(avgBpm, avgMotion) : '-- / --';
+  const durationStr = (s.startTime && s.lastTime) ? formatDuration(Math.max(1000, s.lastTime - s.startTime)) : '0s';
+
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  let y = 18;
+  pdf.setFillColor(15, 76, 129);
+  pdf.rect(12, 12, 186, 18, 'F');
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(13);
+  pdf.text(String(f.hospitalName).slice(0, 58), 16, 20);
+  pdf.setFontSize(9);
+  pdf.text('MOMCARE 360 — Maternal & Fetal Continuous Monitoring Report', 16, 26);
+
+  y = 38;
+  pdf.setTextColor(15, 23, 42);
+  pdf.setFontSize(10);
+  pdf.text(`Patient: ${f.patientName} (${f.patientMeta})`, 14, y);
+  pdf.text(`Doctor: ${f.doctorName}`, 110, y);
+  y += 6;
+  pdf.text(`Contact: ${appMotherPhone || 'Not provided'}`, 14, y);
+  pdf.text(`Date: ${new Date().toLocaleDateString('en-IN')} ${new Date().toLocaleTimeString('en-IN')}`, 110, y);
+  y += 6;
+  pdf.text(`Emergency: ${appEmergencyName || 'Contact'} (${appEmergencyPhone || '+91 9994684450'})`, 14, y);
+  pdf.text(`Samples: ${s.samples} (${durationStr})`, 110, y);
+
+  y += 10;
+  pdf.setFillColor(241, 245, 249);
+  pdf.rect(12, y - 5, 186, 8, 'F');
+  pdf.setFontSize(9.5);
+  pdf.text('Parameter', 14, y);
+  pdf.text('Observed Avg', 76, y);
+  pdf.text('Reference Range', 120, y);
+  pdf.text('Status', 166, y);
+
+  const rows = [
+    ['Maternal Heart Rate', avgBpm > 0 ? avgBpm.toFixed(1) + ' BPM' : '--', f.bpmRange, avgBpm > 0 ? (avgBpm > 100 ? 'ELEVATED' : 'NORMAL') : 'WAITING'],
+    ['Core Body Temp', avgTemp > 0 ? avgTemp.toFixed(2) + ' C' : '--', f.tempRange, avgTemp > 0 ? (avgTemp > 37.5 ? 'ELEVATED' : 'NORMAL') : 'WAITING'],
+    ['Piezo Impact Force', hasSamples ? avgPiezo.toFixed(1) + ' raw' : '--', f.piezoRange, hasSamples ? 'RECORDED' : 'WAITING'],
+    ['Fetal Kick Count', hasSamples ? kicksTotal + ' kicks' : '--', f.kickRange, hasSamples ? 'ACTIVE' : 'WAITING'],
+    ['Motion / Fall Vector', hasSamples ? avgMotion.toFixed(2) + ' G' : '--', f.motionRange, s.fallEvents > 0 ? 'FALL ALERT' : 'SAFE'],
+    ['Derived SpO2 & BP', avgSpo2 > 0 ? `${avgSpo2}% | ${estBp}` : '--', f.spo2Range, avgSpo2 > 0 ? 'NORMAL' : 'WAITING']
+  ];
+
+  y += 7;
+  rows.forEach((r) => {
+    pdf.text(String(r[0]), 14, y);
+    pdf.text(String(r[1]), 76, y);
+    pdf.text(String(r[2]).slice(0, 22), 120, y);
+    pdf.text(String(r[3]), 166, y);
+    pdf.setDrawColor(226, 232, 240);
+    pdf.line(12, y + 2, 198, y + 2);
+    y += 8;
+  });
+
+  y += 6;
+  pdf.setFontSize(9.5);
+  pdf.text(`Medication Adherence: ${isMedsTaken ? 'TAKEN' : 'PENDING'}`, 14, y);
+  y += 8;
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(100, 116, 139);
+  pdf.text('Note: Automated IoT surveillance summary generated by MOMCARE 360. Correlate with obstetric exam.', 14, y);
+  return pdf;
+}
+
+window.sendHospitalReportToTelegram = async function() {
+  const statusEl = document.getElementById('reportExportStatus');
+  if (statusEl) { statusEl.style.color = 'var(--text-secondary)'; statusEl.textContent = 'Sending clinical report to Telegram...'; }
+  const summary = buildPlainReportSummaryText();
+  const res = await postBackendTelegram('/api/send-telegram', {
+    message: summary,
+    reason: 'Clinical Report',
+    forceG: 0,
+    motherName: appMotherName || 'Patient'
+  }, 'clinical report', summary);
+  if (statusEl) {
+    if (res && res.ok) {
+      statusEl.style.color = '#4ade80';
+      statusEl.textContent = 'Clinical report sent to Telegram successfully.';
+    } else {
+      statusEl.style.color = '#ff4d6d';
+      statusEl.textContent = 'Telegram send failed: ' + (res?.error || 'Configure Telegram in API Settings.');
+    }
+  }
+};
+
+window.copyHospitalReportSummary = async function() {
+  const statusEl = document.getElementById('reportExportStatus');
+  const summary = buildPlainReportSummaryText();
+  try {
+    await navigator.clipboard.writeText(summary);
+    if (statusEl) { statusEl.style.color = '#4ade80'; statusEl.textContent = 'Clinical report summary copied to clipboard.'; }
+  } catch (_) {
+    if (statusEl) { statusEl.style.color = '#fbbf24'; statusEl.textContent = 'Clipboard unavailable on this device.'; }
+  }
 };
 
 window.downloadHospitalReportPdf = async function() {
   refreshHospitalReportPreview();
   const btn = document.getElementById('btnDownloadPdfReport');
+  const statusEl = document.getElementById('reportExportStatus');
   const docEl = document.getElementById('hospitalReportDocument');
   if (!docEl) return;
 
-  if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
-    alert('PDF generator is still loading or unavailable. Please hard-refresh the page and try again.');
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    if (statusEl) { statusEl.style.color = '#ff4d6d'; statusEl.textContent = 'PDF library is still loading. Please retry in a moment.'; }
     return;
   }
 
-  const originalLabel = btn ? btn.textContent : '';
+  const originalHtml = btn ? btn.innerHTML : '';
   if (btn) {
     btn.disabled = true;
-    btn.textContent = 'Generating PDF...';
+    btn.textContent = 'Generating...';
+  }
+  if (statusEl) {
+    statusEl.style.color = 'var(--text-secondary)';
+    statusEl.textContent = 'Building PDF report...';
   }
 
-  // Render an off-screen A4-proportioned clone so the PDF is crisp regardless of viewport width
-  const wrapper = document.createElement('div');
-  wrapper.style.position = 'fixed';
-  wrapper.style.left = '-10000px';
-  wrapper.style.top = '0';
-  wrapper.style.width = '794px';
-  wrapper.style.background = '#ffffff';
-  wrapper.style.zIndex = '-1';
-
-  const clone = docEl.cloneNode(true);
-  clone.style.width = '794px';
-  clone.style.boxShadow = 'none';
-  clone.style.border = 'none';
-  clone.style.margin = '0';
-  wrapper.appendChild(clone);
-  document.body.appendChild(wrapper);
-
+  let wrapper = null;
   try {
-    const canvas = await window.html2canvas(clone, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false
-    });
-
-    const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    let pdf = null;
 
-    const pageW = pdf.internal.pageSize.getWidth();
-    const pageH = pdf.internal.pageSize.getHeight();
-    const margin = 10;
-    const printableW = pageW - margin * 2;
-    const printableH = pageH - margin * 2;
+    if (typeof window.html2canvas === 'function') {
+      try {
+        wrapper = document.createElement('div');
+        wrapper.style.position = 'fixed';
+        wrapper.style.left = '-10000px';
+        wrapper.style.top = '0';
+        wrapper.style.width = '794px';
+        wrapper.style.background = '#ffffff';
+        wrapper.style.zIndex = '-1';
 
-    let imgW = printableW;
-    let imgH = (canvas.height * imgW) / canvas.width;
+        const clone = docEl.cloneNode(true);
+        clone.style.width = '794px';
+        clone.style.boxShadow = 'none';
+        clone.style.border = 'none';
+        clone.style.margin = '0';
+        wrapper.appendChild(clone);
+        document.body.appendChild(wrapper);
 
-    if (imgH > printableH) {
-      const ratio = printableH / imgH;
-      imgW *= ratio;
-      imgH = printableH;
+        const canvas = await window.html2canvas(clone, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        });
+
+        if (canvas && canvas.width > 0 && canvas.height > 0) {
+          const imgData = canvas.toDataURL('image/png');
+          pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const margin = 10;
+          const printableW = pageW - margin * 2;
+          const printableH = pageH - margin * 2;
+          let imgW = printableW;
+          let imgH = (canvas.height * imgW) / canvas.width;
+          if (imgH > printableH) {
+            const ratio = printableH / imgH;
+            imgW *= ratio;
+            imgH = printableH;
+          }
+          pdf.addImage(imgData, 'PNG', (pageW - imgW) / 2, margin, imgW, imgH);
+        }
+      } catch (canvasErr) {
+        console.warn('html2canvas fallback to vector PDF:', canvasErr);
+        pdf = null;
+      }
     }
 
-    const offsetX = (pageW - imgW) / 2;
-    pdf.addImage(imgData, 'PNG', offsetX, margin, imgW, imgH);
+    if (!pdf) {
+      pdf = buildVectorHospitalReportPdf(jsPDF);
+    }
 
     const f = getReportFormValues();
     const safeName = (f.patientName || 'Patient').replace(/[^a-z0-9_-]+/gi, '_');
     const dateStamp = new Date().toISOString().slice(0, 10);
-    pdf.save(`MomCare_Hospital_Report_${safeName}_${dateStamp}.pdf`);
+    const filename = `MomCare_Hospital_Report_${safeName}_${dateStamp}.pdf`;
+
+    const pdfBlob = pdf.output('blob');
+    const pdfFile = (typeof File === 'function')
+      ? new File([pdfBlob], filename, { type: 'application/pdf' })
+      : null;
+
+    let handled = false;
+
+    // 1. Native Android Web Share Sheet (saves to Files / Drive / WhatsApp / Print)
+    if (isCapacitorNative && pdfFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))) {
+      try {
+        await navigator.share({
+          title: 'MomCare Maternal Clinical Report',
+          text: `Clinical telemetry report for ${f.patientName}`,
+          files: [pdfFile]
+        });
+        handled = true;
+        if (statusEl) { statusEl.style.color = '#4ade80'; statusEl.textContent = 'PDF shared / saved successfully.'; }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') {
+          handled = true;
+          if (statusEl) { statusEl.style.color = '#fbbf24'; statusEl.textContent = 'Share cancelled.'; }
+        }
+      }
+    }
+
+    // 2. Native Android Downloads folder plugin (available in fresh APK builds)
+    const updater = getMomCareUpdaterPlugin();
+    if (!handled && isCapacitorNative && updater && typeof updater.saveFileToDownloads === 'function') {
+      try {
+        const dataUri = pdf.output('datauristring');
+        const base64 = dataUri.split(',')[1] || '';
+        const res = await updater.saveFileToDownloads({ filename, base64, mimeType: 'application/pdf' });
+        if (res && res.ok) {
+          handled = true;
+          if (statusEl) { statusEl.style.color = '#4ade80'; statusEl.textContent = `Saved to Downloads/${filename}`; }
+        }
+      } catch (_) {}
+    }
+
+    // 3. Desktop browser / standard WebView download fallback
+    if (!handled) {
+      pdf.save(filename);
+      if (statusEl) {
+        statusEl.style.color = '#4ade80';
+        statusEl.textContent = isCapacitorNative
+          ? 'PDF generated. If your Android WebView blocks direct downloads, tap "Send Telegram" or "Copy" above.'
+          : `Downloaded ${filename}`;
+      }
+    }
   } catch (err) {
     console.error('PDF export failed:', err);
-    alert('Could not generate PDF: ' + err.message);
+    if (statusEl) { statusEl.style.color = '#ff4d6d'; statusEl.textContent = 'Could not generate PDF: ' + err.message; }
   } finally {
-    if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+    if (wrapper && wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
     if (btn) {
       btn.disabled = false;
-      btn.textContent = originalLabel || 'Download PDF';
+      btn.innerHTML = originalHtml || `${lucideIcon('file-down', 14)} <span>Save / Share PDF</span>`;
     }
   }
 };
@@ -2588,7 +2791,7 @@ function applyProfileToUI() {
     const sosLink = document.getElementById('sosCallLink');
     if (sosLink) {
       sosLink.href = `tel:${appEmergencyPhone}`;
-      sosLink.textContent = `📞 Call ${appEmergencyPhone}`;
+      sosLink.innerHTML = `${lucideIcon('phone', 16)} <span>Call ${escapeHtml(appEmergencyPhone)}</span>`;
     }
   }
 }
@@ -3268,15 +3471,15 @@ window.syncSharedModules = function(data, history) {
   if (isLive) {
     const timeStr = 'Updated ' + new Date().toLocaleTimeString('en-IN');
     if (motherHwBar) motherHwBar.className = 'hw-conn-indicator live';
-    if (motherHwText) motherHwText.textContent = '🟢 ' + dict.statusLive;
+    if (motherHwText) motherHwText.textContent = dict.statusLive;
     if (motherHwTime) motherHwTime.textContent = timeStr;
 
     if (relHwBar) relHwBar.className = 'hw-conn-indicator live';
-    if (relHwText) relHwText.textContent = '🟢 ' + dict.statusLive;
+    if (relHwText) relHwText.textContent = dict.statusLive;
     if (relHwTime) relHwTime.textContent = timeStr;
   } else {
     const isDisc = socket && !socket.connected;
-    const connStateText = isDisc ? ('🔴 ' + dict.statusDisconnected) : ('⚪ ' + dict.statusWaiting);
+    const connStateText = isDisc ? dict.statusDisconnected : dict.statusWaiting;
     const connClass = isDisc ? 'hw-conn-indicator disconnected' : 'hw-conn-indicator waiting';
 
     if (motherHwBar) motherHwBar.className = connClass;
@@ -3333,13 +3536,13 @@ window.syncSharedModules = function(data, history) {
     if (isLive && (fallAlert || sosCall)) {
       relBanner.classList.add('has-emergency');
       relEmergDetails.classList.remove('hidden');
-      relStatusLabel.textContent = '🚨 ACTIVE EMERGENCY DETECTED';
+      relStatusLabel.innerHTML = `<span class="inline-dot danger"></span> ACTIVE EMERGENCY DETECTED`;
       if (relEventTime) relEventTime.textContent = new Date().toLocaleTimeString('en-IN');
       if (relEventType) relEventType.textContent = sosCall ? '3-Button SOS Emergency Call' : 'Possible Fall Event (>3.5G Impact)';
     } else {
       relBanner.classList.remove('has-emergency');
       relEmergDetails.classList.add('hidden');
-      relStatusLabel.textContent = '🟢 No active emergency';
+      relStatusLabel.innerHTML = `<span class="inline-dot safe"></span> No active emergency`;
     }
   }
 
@@ -3541,14 +3744,14 @@ let readAloudSessionId = 0;
 
 function getReadAloudIdleLabel(lang) {
   const dict = (typeof i18n !== 'undefined' && (i18n[lang] || i18n.en)) || {};
-  return '🔊 ' + (dict.btnReadResponse || 'Read Aloud');
+  return `${lucideIcon('volume-2', 13)} <span>${escapeHtml(dict.btnReadResponse || 'Read Aloud')}</span>`;
 }
 
 function resetReadAloudButton(btn) {
   if (!btn) return;
   btn.classList.remove('reading');
   btn.setAttribute('aria-pressed', 'false');
-  btn.textContent = getReadAloudIdleLabel(btn.dataset.speechLang);
+  btn.innerHTML = getReadAloudIdleLabel(btn.dataset.speechLang);
   if (activeReadAloudBtn === btn) {
     activeReadAloudBtn = null;
   }
@@ -3561,7 +3764,7 @@ function createReadAloudButton(text, lang) {
   btn.dataset.speechText = text || '';
   btn.dataset.speechLang = lang || (typeof currentLanguage !== 'undefined' ? currentLanguage : 'en');
   btn.setAttribute('aria-pressed', 'false');
-  btn.textContent = getReadAloudIdleLabel(btn.dataset.speechLang);
+  btn.innerHTML = getReadAloudIdleLabel(btn.dataset.speechLang);
   btn.addEventListener('click', () => window.toggleReadAloud(btn));
   return btn;
 }
@@ -3672,7 +3875,7 @@ window.toggleVoiceInput = async function(context) {
       isRecognizing = true;
       if (btn) btn.classList.add('listening');
       if (txt) txt.textContent = (i18n[currentLanguage] || i18n.en).btnListening || 'Listening...';
-      if (fb) fb.textContent = `🎙️ Listening (${targetLang})... Speak now.`;
+      if (fb) fb.textContent = `Listening (${targetLang})... Speak now.`;
 
       if (nativeSpeechPartialListener) { try { await nativeSpeechPartialListener.remove(); } catch (_) {} }
       if (nativeSpeechStateListener) { try { await nativeSpeechStateListener.remove(); } catch (_) {} }
@@ -3681,7 +3884,7 @@ window.toggleVoiceInput = async function(context) {
         const text = (data && Array.isArray(data.matches) && data.matches[0]) ? data.matches[0].trim() : '';
         if (text && inputEl) {
           inputEl.value = text;
-          if (fb) fb.textContent = `✓ Heard: "${text}" (edit or press Send)`;
+          if (fb) fb.textContent = `Heard: "${text}" (edit or press Send)`;
         }
       });
 
@@ -3708,10 +3911,10 @@ window.toggleVoiceInput = async function(context) {
       if (finalText && inputEl) {
         inputEl.value = finalText;
         inputEl.focus();
-        if (fb) fb.textContent = `✓ Recognized: "${finalText}" — edit or tap Send.`;
+        if (fb) fb.textContent = `Recognized: "${finalText}" — edit or tap Send.`;
       } else if (inputEl && inputEl.value.trim()) {
         inputEl.focus();
-        if (fb) fb.textContent = `✓ Ready to edit or tap Send.`;
+        if (fb) fb.textContent = `Ready to edit or tap Send.`;
       } else {
         if (fb) fb.textContent = 'No speech detected. Please try again.';
       }
@@ -3756,7 +3959,7 @@ window.toggleVoiceInput = async function(context) {
       isRecognizing = true;
       if (btn) btn.classList.add('listening');
       if (txt) txt.textContent = (i18n[currentLanguage] || i18n.en).btnListening || "Listening...";
-      if (fb) fb.textContent = `🎙️ Listening (${recognition.lang})... Speak now.`;
+      if (fb) fb.textContent = `Listening (${recognition.lang})... Speak now.`;
     };
 
     recognition.onresult = (event) => {
@@ -3765,7 +3968,7 @@ window.toggleVoiceInput = async function(context) {
         transcript += event.results[i][0].transcript;
       }
       if (inputEl) inputEl.value = transcript;
-      if (fb) fb.textContent = `✓ Heard: "${transcript}" — edit or press Send.`;
+      if (fb) fb.textContent = `Heard: "${transcript}" — edit or press Send.`;
     };
 
     recognition.onerror = (event) => {
@@ -3833,7 +4036,7 @@ window.speakText = function(text, lang, btn = null) {
     activeReadAloudBtn = btn;
     btn.classList.add('reading');
     btn.setAttribute('aria-pressed', 'true');
-    btn.textContent = '⏹️ Stop';
+    btn.innerHTML = `${lucideIcon('square', 12)} <span>Stop</span>`;
   }
 
   const finishReading = () => {
@@ -3890,7 +4093,7 @@ async function dispatchChatMessage(userText, historyContainerId, inputElementId)
     const setupBtn = document.createElement('button');
     setupBtn.type = 'button';
     setupBtn.className = 'chat-setup-btn';
-    setupBtn.textContent = '⚙️ Configure Chatbot API';
+    setupBtn.innerHTML = `${lucideIcon('settings', 13)} <span>Configure Chatbot API</span>`;
     setupBtn.onclick = () => window.openBackendConfigModal('ai');
     errDiv.appendChild(setupBtn);
     hist.appendChild(errDiv);
@@ -3965,7 +4168,7 @@ async function dispatchChatMessage(userText, historyContainerId, inputElementId)
     const setupBtn = document.createElement('button');
     setupBtn.type = 'button';
     setupBtn.className = 'chat-setup-btn';
-    setupBtn.textContent = '⚙️ Check API Settings';
+    setupBtn.innerHTML = `${lucideIcon('settings', 13)} <span>Check API Settings</span>`;
     setupBtn.onclick = () => window.openBackendConfigModal('ai');
     errDiv.appendChild(setupBtn);
     hist.appendChild(errDiv);
@@ -4032,7 +4235,7 @@ window.initNearbyHospitalsMap = function() {
     fillOpacity: 0.9,
     radius: 9
   }).addTo(leafletMap);
-  patientMarker.bindPopup(`<b>📍 Mother's Location (Demo Prototype)</b><br>Sri Shakthi College of Engineering and Technology, Coimbatore`).openPopup();
+  patientMarker.bindPopup(`<b>Mother's Location (Demo Prototype)</b><br>Sri Shakthi College of Engineering and Technology, Coimbatore`).openPopup();
 
   // Nearby Hospitals Markers
   const hospitals = [
@@ -4053,9 +4256,9 @@ window.initNearbyHospitalsMap = function() {
 
     marker.bindPopup(`
       <div style="font-family: sans-serif; font-size: 13px;">
-        <b>🏥 ${h.name}</b><br/>
+        <b>${h.name}</b><br/>
         <span>Distance: ${h.dist}</span><br/>
-        <a href="tel:${h.phone}" style="color: #0284c7; font-weight: bold;">📞 Call ${h.phone}</a>
+        <a href="tel:${h.phone}" style="color: #0284c7; font-weight: bold;">Call ${h.phone}</a>
       </div>
     `);
   });
@@ -4085,10 +4288,10 @@ window.applyTheme = function(theme) {
   const labelEl = document.getElementById('themeToggleLabel');
   const btnEl   = document.getElementById('themeToggleBtn');
 
-  if (iconEl)  iconEl.textContent  = isLight ? '🌙' : '☀️';
+  if (iconEl)  iconEl.innerHTML = lucideIcon(isLight ? 'moon' : 'sun', 15);
   if (labelEl) labelEl.textContent = isLight ? 'Dark' : 'Bright';
   const mobileThemeBtn = document.getElementById('themeToggleBtnMobile');
-  if (mobileThemeBtn) mobileThemeBtn.textContent = isLight ? '🌙' : '☀️';
+  if (mobileThemeBtn) mobileThemeBtn.innerHTML = lucideIcon(isLight ? 'moon' : 'sun', 14);
   if (btnEl) {
     btnEl.setAttribute('aria-pressed', String(isLight));
     btnEl.title = isLight ? 'Switch to Dark Mode' : 'Switch to Bright Mode';
@@ -4287,7 +4490,7 @@ window.addDoctorMedicine = async function() {
   if (syncedToBackend || (tg.botToken && tg.chatId)) {
     addAlert(`Medicine Prescribed: ${name} at ${formatTime12h(time)} (Telegram reminder active)`, 'info');
   } else {
-    addAlert(`Medicine saved (${name} at ${formatTime12h(time)}). Configure Telegram in ⚙️ Settings to receive reminders.`, 'warning');
+    addAlert(`Medicine saved (${name} at ${formatTime12h(time)}). Configure Telegram in API Settings to receive reminders.`, 'warning');
   }
 };
 
@@ -4341,7 +4544,7 @@ window.sendMedicineReminderNow = async function(id) {
   if (result && result.ok) {
     addAlert(`Telegram Reminder Sent: ${med.name} (${formatTime12h(med.time)})`, 'info');
   } else {
-    addAlert(`Telegram Reminder Failed (${med.name}): ${result?.error || 'Configure Telegram in ⚙️ Settings'}`, 'warning');
+    addAlert(`Telegram Reminder Failed (${med.name}): ${result?.error || 'Configure Telegram in API Settings'}`, 'warning');
   }
 };
 

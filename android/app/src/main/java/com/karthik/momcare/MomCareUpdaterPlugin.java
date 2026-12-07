@@ -1,9 +1,16 @@
 package com.karthik.momcare;
 
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import androidx.core.content.pm.PackageInfoCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -18,6 +25,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
@@ -189,6 +197,55 @@ public class MomCareUpdaterPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Failed to reset to built-in bundle: " + e.getMessage(), e);
         }
+    }
+
+    @PluginMethod
+    public void saveFileToDownloads(PluginCall call) {
+        String filename = call.getString("filename");
+        String base64 = call.getString("base64");
+        String mimeType = call.getString("mimeType", "application/pdf");
+
+        if (filename == null || filename.trim().isEmpty() || base64 == null || base64.isEmpty()) {
+            call.reject("Missing filename or file content");
+            return;
+        }
+        String safeName = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
+
+        executor.execute(() -> {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MomCare");
+                    ContentResolver resolver = getContext().getContentResolver();
+                    Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) {
+                        throw new IOException("MediaStore failed to create Download entry");
+                    }
+                    try (OutputStream out = resolver.openOutputStream(uri)) {
+                        if (out == null) throw new IOException("Failed to open output stream");
+                        out.write(bytes);
+                    }
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "MomCare");
+                    if (!dir.exists() && !dir.mkdirs()) {
+                        throw new IOException("Could not create Downloads/MomCare directory");
+                    }
+                    File outFile = new File(dir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        fos.write(bytes);
+                    }
+                }
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("filename", safeName);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("Save to Downloads failed: " + e.getMessage(), e);
+            }
+        });
     }
 
     private void downloadFileWithRedirects(String urlStr, File dest, int maxRedirects) throws IOException {
