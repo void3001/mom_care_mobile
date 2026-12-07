@@ -1,0 +1,12 @@
+node_modules/
+_icon_backup/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/local.properties
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+.env

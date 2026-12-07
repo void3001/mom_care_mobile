@@ -1,0 +1,8 @@
+{
+  "appId": "com.karthik.momcare",
+  "appName": "MomCare",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}

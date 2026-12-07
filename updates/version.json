@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "minApkVersionCode": 1,
+  "releasedAt": "2026-12-07T15:46:51.251Z",
+  "releaseNotes": "Mobile-optimized UI, direct AI Chatbot & Telegram alerts, and in-app OTA update support.",
+  "bundleUrl": "https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip",
+  "mandatory": false
+}
