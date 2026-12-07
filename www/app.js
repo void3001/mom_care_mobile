@@ -105,8 +105,8 @@ function setConnected(state, customText) {
 }
 
 // ── APP VERSION, DIRECT API CONFIG & CORS-FREE HTTP ─────────────────────────
-const APP_BUILTIN_VERSION = '2.1.2';
-const APP_BUILTIN_VERSION_CODE = 5;
+const APP_BUILTIN_VERSION = '2.1.3';
+const APP_BUILTIN_VERSION_CODE = 6;
 const MOMCARE_DEFAULTS = window.MOMCARE_DEFAULTS || {};
 const DEFAULT_OTA_MANIFEST_URL = MOMCARE_DEFAULTS.otaManifestUrl || 'https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json';
 
@@ -4498,6 +4498,21 @@ window.checkForOtaUpdates = async function(manual = false) {
     }
 
     const currentCode = Number(installedOtaInfo.activeVersionCode) || APP_BUILTIN_VERSION_CODE;
+
+    // If raw.githubusercontent.com is still serving a 5-min cached manifest, check GitHub Contents API directly
+    if (Number(remote.versionCode) <= currentCode && manifestUrl.includes('raw.githubusercontent.com/void3001/mom_care_mobile/')) {
+      try {
+        const apiUrlGh = `https://api.github.com/repos/void3001/mom_care_mobile/contents/updates/version.json?t=${Date.now()}`;
+        const apiResp = await smartJsonRequest(apiUrlGh, {
+          method: 'GET',
+          timeoutMs: 8000,
+          headers: { 'Accept': 'application/vnd.github.raw+json' }
+        });
+        if (apiResp.ok && apiResp.data && Number(apiResp.data.versionCode) > Number(remote.versionCode)) {
+          remote = apiResp.data;
+        }
+      } catch (_) {}
+    }
 
     if (Number(remote.versionCode) > currentCode && remote.bundleUrl) {
       pendingOtaManifest = remote;

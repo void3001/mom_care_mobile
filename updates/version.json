@@ -1,9 +1,9 @@
 {
-  "version": "2.1.2",
-  "versionCode": 5,
+  "version": "2.1.3",
+  "versionCode": 6,
   "minApkVersionCode": 1,
-  "releasedAt": "2026-12-07T17:32:04.032Z",
-  "releaseNotes": "Restore login screen on app launch (prefilled with saved details) and show OTA update modal above login.",
-  "bundleUrl": "https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip",
+  "releasedAt": "2026-12-07T17:47:27.588Z",
+  "releaseNotes": "Login screen restored, instant OTA check bypassing GitHub 5-min raw CDN cache, and OTA banner visible above login.",
+  "bundleUrl": "https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip?v=6",
   "mandatory": false
 }

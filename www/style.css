@@ -3504,7 +3504,7 @@ body.light-mode .med-act-btn.delete {
 .ota-update-banner {
   position: sticky;
   top: 0;
-  z-index: 1200;
+  z-index: 10006;
   display: flex;
   align-items: center;
   justify-content: space-between;

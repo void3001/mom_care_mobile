@@ -50,13 +50,14 @@ if (process.platform === 'win32') {
   execSync(`cd "${wwwDir}" && zip -r "${bundleZipPath}" .`, { stdio: 'inherit' });
 }
 
+const baseBundleUrl = (currentManifest.bundleUrl || 'https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip').split('?')[0];
 const manifest = {
   version: nextVersion,
   versionCode: nextCode,
   minApkVersionCode: currentManifest.minApkVersionCode || 1,
   releasedAt: new Date().toISOString(),
   releaseNotes: nextNotes,
-  bundleUrl: currentManifest.bundleUrl,
+  bundleUrl: `${baseBundleUrl}?v=${nextCode}`,
   mandatory: false
 };
 
