@@ -105,8 +105,8 @@ function setConnected(state, customText) {
 }
 
 // ── APP VERSION, DIRECT API CONFIG & CORS-FREE HTTP ─────────────────────────
-const APP_BUILTIN_VERSION = '2.1.1';
-const APP_BUILTIN_VERSION_CODE = 4;
+const APP_BUILTIN_VERSION = '2.1.2';
+const APP_BUILTIN_VERSION_CODE = 5;
 const MOMCARE_DEFAULTS = window.MOMCARE_DEFAULTS || {};
 const DEFAULT_OTA_MANIFEST_URL = MOMCARE_DEFAULTS.otaManifestUrl || 'https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json';
 
@@ -4630,12 +4630,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (_) {}
   applyTheme(savedTheme);
 
-  // Restore saved patient & emergency profile so returning users skip setup screen
+  // Prefill saved patient & emergency profile on the login screen without skipping it
   applyProfileToUI();
-  if (appMotherName && appEmergencyPhone) {
-    const overlay = document.getElementById('loginOverlay');
-    if (overlay) overlay.classList.add('hidden');
-  }
+  if ($('motherNameInput') && appMotherName) $('motherNameInput').value = appMotherName;
+  if ($('motherPhoneInput') && appMotherPhone) $('motherPhoneInput').value = appMotherPhone;
+  if ($('contactNameInput') && appEmergencyName) $('contactNameInput').value = appEmergencyName;
+  if ($('contactPhoneInput') && appEmergencyPhone) $('contactPhoneInput').value = appEmergencyPhone;
 
   changeLanguage(currentLanguage);
   loadMedicinesAndThreshold();

@@ -3646,6 +3646,9 @@ body.light-mode .med-act-btn.delete {
   margin: 0 auto;
   width: 100%;
 }
+#otaNotifyModal {
+  z-index: 10005;
+}
 .ota-modal-badge {
   width: 44px;
   height: 44px;

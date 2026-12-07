@@ -1,9 +1,9 @@
 {
-  "version": "2.1.1",
-  "versionCode": 4,
+  "version": "2.1.2",
+  "versionCode": 5,
   "minApkVersionCode": 1,
-  "releasedAt": "2026-12-07T17:21:54.419Z",
-  "releaseNotes": "Verified public OTA update delivery (Settings tab, Lucide icons, larger bottom bar, and PDF export).",
+  "releasedAt": "2026-12-07T17:32:04.032Z",
+  "releaseNotes": "Restore login screen on app launch (prefilled with saved details) and show OTA update modal above login.",
   "bundleUrl": "https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip",
   "mandatory": false
 }
