@@ -102,7 +102,7 @@
         <div class="logo-badge">
           <img src="assets/momcare-logo.png" alt="MomCare Logo" class="header-logo-img" />
           <span class="logo-text">MomCare</span>
-          <span class="app-ver-chip" id="headerAppVersion">v2.0.0</span>
+          <span class="app-ver-chip" id="headerAppVersion">v2.1.0</span>
         </div>
         <div class="header-subtitle">Passive Maternal Surveillance &mdash; BLE / WiFi</div>
       </div>
@@ -112,11 +112,10 @@
           <i data-lucide="bluetooth" data-size="15"></i>
           <span>BLE</span>
         </button>
-        <button type="button" class="status-pill" id="connectionStatus" onclick="openBackendConfigModal()" title="API Keys, Telegram &amp; Updates">
+        <div class="status-pill" id="connectionStatus" title="Device Connection Status">
           <span class="status-dot"></span>
           <span id="statusText">Ready</span>
-          <i data-lucide="settings" data-size="14"></i>
-        </button>
+        </div>
         <div class="patient-badge">
           <span id="headerPatientName">Patient: -</span>
         </div>
@@ -131,17 +130,6 @@
       <button class="nav-btn" onclick="openModal('historyModal')"><i data-lucide="history" data-size="14"></i> <span>History</span></button>
       <button class="nav-btn" onclick="openModal('compareModal')"><i data-lucide="bar-chart-2" data-size="14"></i> <span>Compare</span></button>
       <button id="exportReportBtn" class="nav-btn export-report-btn" onclick="openExportReportModal()"><i data-lucide="file-down" data-size="14"></i> <span>Report</span></button>
-      <div class="mobile-header-tools">
-        <button id="themeToggleBtnMobile" class="nav-btn icon-only-btn" type="button" onclick="toggleTheme()" aria-label="Toggle theme"><i data-lucide="sun" data-size="14"></i></button>
-        <select id="languageSelectMobile" onchange="changeLanguage(this.value)" class="nav-btn lang-select-mini" aria-label="Language">
-          <option value="en">EN</option>
-          <option value="ta">தமிழ்</option>
-          <option value="hi">हिन्दी</option>
-          <option value="te">తెలుగు</option>
-          <option value="ml">മലയാളം</option>
-          <option value="kn">ಕನ್ನಡ</option>
-        </select>
-      </div>
     </div>
   </header>
 
@@ -169,9 +157,9 @@
           <span class="tab-icon"><i data-lucide="bot" data-size="20"></i></span>
           <span class="tab-label" data-i18n="navChatbot">AI Chat</span>
         </button>
-        <button class="module-tab" id="tabMedicine" onclick="scrollToMedicineSection()">
-          <span class="tab-icon"><i data-lucide="pill" data-size="20"></i></span>
-          <span class="tab-label">Meds</span>
+        <button class="module-tab" id="tabSettings" data-view="settings" onclick="switchView('settings')">
+          <span class="tab-icon"><i data-lucide="settings" data-size="20"></i></span>
+          <span class="tab-label" data-i18n="navSettings">Settings</span>
         </button>
       </div>
 
@@ -418,10 +406,9 @@
     <section id="medicineSection" class="medicine-section-row" aria-label="Doctor Medicine Prescription and Telegram Reminders">
       <div class="section-header medicine-section-header">
         <div class="ai-title-wrap">
-          <h2 class="section-title"><i data-lucide="pill" data-size="18"></i> <span>Medicine &amp; Telegram Alerts</span></h2>
-          <span class="ai-disclaimer">Schedule daily reminders &amp; instant Telegram notifications</span>
+          <h2 class="section-title"><i data-lucide="pill" data-size="18"></i> <span>Medicine &amp; Reminders</span></h2>
+          <span class="ai-disclaimer">Schedule daily reminders &amp; automated notifications</span>
         </div>
-        <button type="button" class="doctor-dashboard-btn" onclick="openBackendConfigModal('telegram')">Configure Telegram</button>
       </div>
 
       <div class="medicine-layout-grid">
@@ -635,9 +622,6 @@
           </a>
           <button class="rel-action-btn view-hosp-btn" onclick="switchView('hospitals')">
             <i data-lucide="building-2" data-size="15"></i> <span data-i18n="navHospitals">Hospitals</span>
-          </button>
-          <button type="button" class="rel-action-btn view-hosp-btn" onclick="sendTestTelegramAlert()">
-            <i data-lucide="send" data-size="15"></i> <span>Test Telegram</span>
           </button>
         </div>
       </div>
@@ -855,7 +839,6 @@
           </div>
           <div class="cb-topbar-actions">
             <button type="button" class="voice-ctrl-btn stop" onclick="stopSpeechSynthesis()" title="Stop Voice"><i data-lucide="volume-x" data-size="14"></i></button>
-            <button type="button" class="voice-ctrl-btn" onclick="openBackendConfigModal('ai')" title="Chatbot API Settings"><i data-lucide="settings" data-size="14"></i></button>
           </div>
         </div>
 
@@ -876,6 +859,61 @@
           <button class="chat-send-btn large" type="button" onclick="sendWorkspaceChatMessage()" data-i18n="btnSend">Send</button>
         </div>
         <div class="voice-status-feedback" id="voiceFeedbackWorkspace"></div>
+      </div>
+    </div>
+
+    <!-- ── VIEW 7: SETTINGS ────────────────────────────────────────────── -->
+    <div id="viewSettings" class="module-view hidden">
+      <div class="settings-page-wrap">
+        <div class="settings-section">
+          <h3><i data-lucide="rocket" data-size="16"></i> <span>App Updates</span></h3>
+          <div class="ota-version-row">
+            <span>Installed Version: <strong id="otaCurrentVerLabel">v2.1.0</strong></span>
+            <span class="ota-mode-badge" id="otaModeBadge">Built-in</span>
+          </div>
+          <div class="settings-field">
+            <label for="otaManifestUrlInput">Update Manifest URL</label>
+            <input type="url" id="otaManifestUrlInput" placeholder="https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json" />
+          </div>
+          <div class="settings-btn-row">
+            <button type="button" class="settings-btn accent" id="btnCheckOta" onclick="checkForOtaUpdates(true)">Check for Updates</button>
+            <button type="button" class="settings-btn subtle" onclick="resetOtaToBuiltIn()">Reset Built-in</button>
+          </div>
+          <p id="otaCheckStatus" class="settings-status"></p>
+        </div>
+
+        <div class="settings-section">
+          <h3><i data-lucide="sun" data-size="16"></i> <span>Display &amp; Language</span></h3>
+          <div class="settings-row-2">
+            <div class="settings-field">
+              <label for="languageSelectSettings">App Language</label>
+              <select id="languageSelectSettings" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="ml">മലയാളം (Malayalam)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              </select>
+            </div>
+            <div class="settings-field">
+              <label>Theme Mode</label>
+              <button id="themeToggleBtnSettings" type="button" class="settings-btn subtle" style="width: 100%;" onclick="toggleTheme()">Switch Theme</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3><i data-lucide="heart-pulse" data-size="16"></i> <span>Patient &amp; Medications</span></h3>
+          <div class="ota-version-row">
+            <span>Patient: <strong id="settingsPatientSummary">-</strong></span>
+            <span>Emergency: <strong id="settingsEmergencySummary">-</strong></span>
+          </div>
+          <div class="settings-btn-row">
+            <button type="button" class="settings-btn primary" onclick="reopenSetupProfile()">Edit Patient Profile</button>
+            <button type="button" class="settings-btn subtle" onclick="scrollToMedicineSection()">Open Medicine Schedule</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -973,83 +1011,21 @@
     </div>
   </div>
 
-  <!-- API, Telegram, Profile & In-App Updates Settings Modal -->
-  <div id="backendConfigModal" class="modal-overlay hidden">
-    <div class="modal-content settings-modal-content">
-      <button type="button" class="modal-close" onclick="closeBackendConfigModal()">&times;</button>
-      <h2 class="settings-title"><i data-lucide="settings" data-size="18"></i> <span>API, Telegram &amp; App Updates</span></h2>
-      <p class="settings-subtitle">Works directly on your phone — no PC server required.</p>
-
-      <div class="settings-section" id="settingsSectionAi">
-        <h3><i data-lucide="bot" data-size="16"></i> <span>Chatbot AI API (Groq / Gemini)</span></h3>
-        <div class="settings-row-2">
-          <div class="settings-field">
-            <label for="aiProviderSelect">Provider</label>
-            <select id="aiProviderSelect">
-              <option value="auto">Auto-detect from key</option>
-              <option value="groq">Groq (Qwen / GPT-OSS)</option>
-              <option value="gemini">Google Gemini</option>
-            </select>
-          </div>
-          <div class="settings-field">
-            <label for="aiModelInput">Model (Optional)</label>
-            <input type="text" id="aiModelInput" placeholder="qwen/qwen3.8-27b (auto)" />
-          </div>
+  <!-- In-App Update Notification Modal (shown on app open when a new version is available) -->
+  <div id="otaNotifyModal" class="modal-overlay hidden">
+    <div class="modal-content ble-modal-content">
+      <button type="button" class="modal-close" onclick="dismissOtaNotifyModal()">&times;</button>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <span class="ota-modal-badge"><i data-lucide="rocket" data-size="22"></i></span>
+        <div>
+          <h2 id="otaModalTitle" style="color: var(--text-primary); font-size: 1.1rem; margin:0;">New Update Available</h2>
+          <p id="otaModalVersionSub" style="color: var(--accent-cyan); font-size: 0.78rem; margin:2px 0 0; font-family: var(--font-mono);"></p>
         </div>
-        <div class="settings-field">
-          <label for="aiApiKeyInput">API Key (Optional override)</label>
-          <input type="password" id="aiApiKeyInput" placeholder="Built-in Groq key active &amp; hidden" autocomplete="off" />
-        </div>
-        <div class="settings-btn-row">
-          <button type="button" class="settings-btn primary" onclick="saveAndTestAiConfig()">Save &amp; Test Chatbot</button>
-        </div>
-        <p id="aiConfigStatus" class="settings-status"></p>
       </div>
-
-      <div class="settings-section" id="settingsSectionTelegram">
-        <h3><i data-lucide="send" data-size="16"></i> <span>Telegram Bot Alerts</span></h3>
-        <div class="settings-field">
-          <label for="tgBotTokenInput">Telegram Bot Token (from @BotFather)</label>
-          <input type="password" id="tgBotTokenInput" placeholder="123456789:AAH..." autocomplete="off" />
-        </div>
-        <div class="settings-field">
-          <label for="tgChatIdInput">Telegram Chat ID</label>
-          <input type="text" id="tgChatIdInput" placeholder="e.g. 987654321 or -100..." autocomplete="off" />
-        </div>
-        <div class="settings-btn-row">
-          <button type="button" class="settings-btn primary" onclick="saveAndTestTelegramConfig()">Save &amp; Send Test Message</button>
-        </div>
-        <p id="tgConfigStatus" class="settings-status"></p>
-      </div>
-
-      <div class="settings-section" id="settingsSectionOta">
-        <h3><i data-lucide="rocket" data-size="16"></i> <span>App Updates (Over-The-Air)</span></h3>
-        <div class="ota-version-row">
-          <span>Installed Version: <strong id="otaCurrentVerLabel">v2.0.0</strong></span>
-          <span class="ota-mode-badge" id="otaModeBadge">Built-in</span>
-        </div>
-        <div class="settings-field">
-          <label for="otaManifestUrlInput">Update Manifest URL</label>
-          <input type="url" id="otaManifestUrlInput" placeholder="https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json" />
-        </div>
-        <div class="settings-btn-row">
-          <button type="button" class="settings-btn accent" id="btnCheckOta" onclick="checkForOtaUpdates(true)">Check for Updates</button>
-          <button type="button" class="settings-btn subtle" onclick="resetOtaToBuiltIn()">Reset Built-in</button>
-        </div>
-        <p id="otaCheckStatus" class="settings-status"></p>
-      </div>
-
-      <div class="settings-section" id="settingsSectionBackend">
-        <h3><i data-lucide="server" data-size="16"></i> <span>Optional Backend Server &amp; Profile</span></h3>
-        <div class="settings-field">
-          <label for="backendUrlInput">Backend Server URL (Optional for WiFi/Socket.IO)</label>
-          <input type="url" id="backendUrlInput" placeholder="https://your-momcare-server.example.com" />
-        </div>
-        <div class="settings-btn-row">
-          <button type="button" class="settings-btn subtle" onclick="testAndSaveBackendUrl()">Test &amp; Save Server</button>
-          <button type="button" class="settings-btn subtle" onclick="reopenSetupProfile()">Edit Patient Profile</button>
-        </div>
-        <p id="backendConfigStatus" class="settings-status"></p>
+      <p id="otaModalNotes" style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.45; margin-bottom: 16px;">A newer version is ready to install right inside the app.</p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="btnOtaModalUpdateNow" class="settings-btn accent" onclick="applyAvailableOtaUpdate()">Update Now</button>
+        <button type="button" class="settings-btn subtle" onclick="dismissOtaNotifyModal()">Later</button>
       </div>
     </div>
   </div>

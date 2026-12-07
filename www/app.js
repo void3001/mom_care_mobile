@@ -105,8 +105,8 @@ function setConnected(state, customText) {
 }
 
 // ── APP VERSION, DIRECT API CONFIG & CORS-FREE HTTP ─────────────────────────
-const APP_BUILTIN_VERSION = '2.0.0';
-const APP_BUILTIN_VERSION_CODE = 2;
+const APP_BUILTIN_VERSION = '2.1.0';
+const APP_BUILTIN_VERSION_CODE = 3;
 const MOMCARE_DEFAULTS = window.MOMCARE_DEFAULTS || {};
 const DEFAULT_OTA_MANIFEST_URL = MOMCARE_DEFAULTS.otaManifestUrl || 'https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json';
 
@@ -240,57 +240,6 @@ window.setMomCareBackendUrl = function(url) {
   else localStorage.removeItem('momcare_backend_url');
 };
 
-window.openBackendConfigModal = async function(focusSection) {
-  await initEmbeddedRuntimeConfig();
-  const modal = $('backendConfigModal');
-  const aiCfg = getAiConfig();
-  const tgCfg = getTelegramConfig();
-
-  if ($('aiProviderSelect')) $('aiProviderSelect').value = aiCfg.provider || 'auto';
-  if ($('aiApiKeyInput')) {
-    // Keep built-in key hidden; only show if user explicitly saved an override
-    $('aiApiKeyInput').value = aiCfg.hasOverride ? localStorage.getItem('momcare_ai_api_key') : '';
-    $('aiApiKeyInput').placeholder = aiCfg.hasBuiltIn
-      ? 'Built-in Groq key active & hidden (optional override)'
-      : 'Paste your Groq or Gemini API key';
-  }
-  if ($('aiModelInput')) $('aiModelInput').value = aiCfg.model || '';
-  if ($('tgBotTokenInput')) {
-    const overrideTgToken = (localStorage.getItem('momcare_tg_bot_token') || '').trim();
-    $('tgBotTokenInput').value = overrideTgToken;
-    $('tgBotTokenInput').placeholder = tgCfg.hasBuiltIn ? 'Built-in Bot Token active & hidden' : '123456789:AAH...';
-  }
-  if ($('tgChatIdInput')) {
-    const overrideTgChat = (localStorage.getItem('momcare_tg_chat_id') || '').trim();
-    $('tgChatIdInput').value = overrideTgChat;
-  }
-  if ($('otaManifestUrlInput')) $('otaManifestUrlInput').value = getOtaManifestUrl();
-  if ($('backendUrlInput')) $('backendUrlInput').value = momcareBackendUrl || (isCapacitorNative ? '' : window.location.origin);
-
-  ['aiConfigStatus', 'tgConfigStatus', 'otaCheckStatus', 'backendConfigStatus'].forEach(id => {
-    const el = $(id);
-    if (el) el.textContent = '';
-  });
-
-  if (aiCfg.hasBuiltIn && !aiCfg.hasOverride && $('aiConfigStatus')) {
-    $('aiConfigStatus').style.color = '#4ade80';
-    $('aiConfigStatus').innerHTML = `${lucideIcon('lock', 13)} Built-in Groq AI key is active and hidden inside the app.`;
-  }
-
-  if (modal) modal.classList.remove('hidden');
-
-  if (focusSection === 'ai' && $('aiApiKeyInput')) {
-    setTimeout(() => $('aiApiKeyInput').focus(), 80);
-  } else if (focusSection === 'telegram' && $('tgBotTokenInput')) {
-    setTimeout(() => $('tgBotTokenInput').focus(), 80);
-  }
-};
-
-window.closeBackendConfigModal = function() {
-  const modal = $('backendConfigModal');
-  if (modal) modal.classList.add('hidden');
-};
-
 function resolveAiProvider(provider, apiKey) {
   if (provider === 'groq' || provider === 'gemini') return provider;
   if (apiKey && apiKey.startsWith('AIza')) return 'gemini';
@@ -396,154 +345,13 @@ async function callDirectChatbotApi({ message, language, history }) {
   throw new Error(lastError);
 }
 
-window.saveAndTestAiConfig = async function() {
-  const provider = $('aiProviderSelect') ? $('aiProviderSelect').value : 'auto';
-  const apiKey = $('aiApiKeyInput') ? $('aiApiKeyInput').value.trim() : '';
-  const model = $('aiModelInput') ? $('aiModelInput').value.trim() : '';
-  const statusEl = $('aiConfigStatus');
-
-  localStorage.setItem('momcare_ai_provider', provider);
-  if (apiKey) localStorage.setItem('momcare_ai_api_key', apiKey);
-  else localStorage.removeItem('momcare_ai_api_key');
-  if (model) localStorage.setItem('momcare_ai_model', model);
-  else localStorage.removeItem('momcare_ai_model');
-
-  if (!apiKey && !getAiConfig().apiKey) {
-    if (statusEl) {
-      statusEl.style.color = '#fbbf24';
-      statusEl.textContent = 'API Key cleared. Enter a Groq (gsk_...) or Gemini (AIza...) key to use direct AI chat.';
-    }
-    refreshStandbyStatusLabel();
-    return;
-  }
-
-  const activeCfg = getAiConfig();
-  if (statusEl) {
-    statusEl.style.color = 'var(--text-secondary)';
-    statusEl.textContent = `Testing ${resolveAiProvider(provider, activeCfg.apiKey).toUpperCase()} API...`;
-  }
-  try {
-    const reply = await callDirectChatbotApi({
-      message: 'Reply in one short sentence confirming MomCare AI is connected.',
-      language: 'en',
-      history: []
-    });
-    if (statusEl) {
-      statusEl.style.color = '#4ade80';
-      statusEl.textContent = `Connected! Reply: "${cleanChatReplyText(reply).slice(0, 90)}"`;
-    }
-    refreshStandbyStatusLabel();
-  } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = '#ff4d6d';
-      statusEl.textContent = 'Chatbot test failed: ' + err.message;
-    }
-  }
-};
-
-window.saveAndTestTelegramConfig = async function() {
-  const botToken = $('tgBotTokenInput') ? $('tgBotTokenInput').value.trim() : '';
-  const chatId = $('tgChatIdInput') ? $('tgChatIdInput').value.trim() : '';
-  const statusEl = $('tgConfigStatus');
-
-  if (botToken) localStorage.setItem('momcare_tg_bot_token', botToken);
-  else localStorage.removeItem('momcare_tg_bot_token');
-  if (chatId) localStorage.setItem('momcare_tg_chat_id', chatId);
-  else localStorage.removeItem('momcare_tg_chat_id');
-
-  if (!botToken || !chatId) {
-    if (statusEl) {
-      statusEl.style.color = '#ff4d6d';
-      statusEl.textContent = 'Please enter both Telegram Bot Token and Chat ID.';
-    }
-    return;
-  }
-
-  if (statusEl) {
-    statusEl.style.color = 'var(--text-secondary)';
-    statusEl.textContent = 'Sending test message to Telegram...';
-  }
-
-  const motherName = appMotherName || localStorage.getItem('momcare_mother_name') || 'Mother';
-  const testMsg = `✅ *MOMCARE 360 Telegram Test*\n\n👩 *Patient:* ${motherName}\n📲 Alerts for Fall Detection, Piezo Pain, SOS & Medicine Reminders are now active on mobile.\n⏱️ *Time:* ${new Date().toLocaleTimeString('en-IN')}`;
-  const res = await sendTelegramDirect(testMsg);
-  if (res.ok) {
-    if (statusEl) {
-      statusEl.style.color = '#4ade80';
-      statusEl.textContent = 'Success! Test message delivered to your Telegram chat.';
-    }
-    refreshStandbyStatusLabel();
-  } else {
-    if (statusEl) {
-      statusEl.style.color = '#ff4d6d';
-      statusEl.textContent = 'Telegram failed: ' + (res.error || 'Check Bot Token and Chat ID (start a chat with your bot first).');
-    }
-  }
-};
-
-window.sendTestTelegramAlert = async function() {
-  const tg = getTelegramConfig();
-  if (!tg.botToken || !tg.chatId) {
-    if (momcareBackendUrl) {
-      const res = await postBackendTelegram('/api/send-telegram', {
-        message: `✅ *MOMCARE 360 Test Alert*\nPatient: ${appMotherName || 'Mother'}\nTime: ${new Date().toLocaleTimeString('en-IN')}`,
-        reason: 'Manual Test',
-        forceG: 0,
-        motherName: appMotherName || 'Mother'
-      }, 'test alert');
-      addAlert(res.ok ? 'Test Telegram message sent via backend.' : `Telegram test failed: ${res.error}`, res.ok ? 'info' : 'warning');
-      return;
-    }
-    window.openBackendConfigModal('telegram');
-    return;
-  }
-  const res = await sendTelegramDirect(`✅ *MOMCARE 360 Caregiver Test*\n👩 *Patient:* ${appMotherName || 'Mother'}\n⏱️ ${new Date().toLocaleTimeString('en-IN')}`);
-  addAlert(res.ok ? 'Telegram test message sent successfully!' : `Telegram test failed: ${res.error}`, res.ok ? 'info' : 'warning');
-};
-
-window.testAndSaveBackendUrl = async function() {
-  const inp = $('backendUrlInput');
-  const statusEl = $('backendConfigStatus');
-  const raw = (inp ? inp.value : '').trim().replace(/\/+$/, '');
-  if (!raw) {
-    window.setMomCareBackendUrl('');
-    if (statusEl) { statusEl.style.color = '#fbbf24'; statusEl.textContent = 'Backend URL cleared. Using direct mobile APIs.'; }
-    return;
-  }
-  if (!/^https?:\/\/.+/i.test(raw)) {
-    if (statusEl) { statusEl.style.color = '#ff4d6d'; statusEl.textContent = 'Please enter a valid http:// or https:// URL.'; }
-    return;
-  }
-  if (statusEl) { statusEl.style.color = 'var(--text-secondary)'; statusEl.textContent = 'Testing connection to ' + raw + '/api/health...'; }
-  try {
-    const resp = await smartJsonRequest(raw + '/api/health', { method: 'GET', timeoutMs: 8000 });
-    const data = resp.data || {};
-    if (!resp.ok || !data.ok) throw new Error(`Health check failed (HTTP ${resp.status})`);
-    window.setMomCareBackendUrl(raw);
-    if (statusEl) {
-      statusEl.style.color = '#4ade80';
-      statusEl.textContent = `Connected! Groq: ${data.groqConfigured ? 'Ready' : 'Missing Key'} | Telegram: ${data.telegramConfigured ? 'Ready' : 'Missing Config'}`;
-    }
-    if (typeof loadMedicinesAndThreshold === 'function') loadMedicinesAndThreshold();
-  } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = '#ff4d6d';
-      statusEl.textContent = 'Connection failed: ' + err.message;
-    }
-  }
-};
-
 function refreshStandbyStatusLabel() {
   if (isBleConnected) return;
   const aiOk = !!getAiConfig().apiKey;
-  const tgCfg = getTelegramConfig();
-  const tgOk = !!(tgCfg.botToken && tgCfg.chatId);
-  if (aiOk && tgOk) {
-    setConnected('connected', 'APIs Ready');
-  } else if (aiOk || tgOk || momcareBackendUrl) {
-    setConnected('connecting', 'BLE Standby');
+  if (aiOk || momcareBackendUrl) {
+    setConnected('connected', 'Ready');
   } else {
-    setConnected('error', 'Setup API');
+    setConnected('connecting', 'Standby');
   }
 }
 
@@ -2781,6 +2589,10 @@ function applyProfileToUI() {
     const greetEl = document.getElementById('motherGreetingName');
     if (greetEl) greetEl.textContent = appMotherName;
   }
+  const sPat = document.getElementById('settingsPatientSummary');
+  if (sPat) sPat.textContent = appMotherName || '-';
+  const sEm = document.getElementById('settingsEmergencySummary');
+  if (sEm) sEm.textContent = appEmergencyPhone || '-';
   if (appMotherPhone) {
     const relCallMother = document.getElementById('relCallMotherLink');
     if (relCallMother) relCallMother.href = `tel:${appMotherPhone}`;
@@ -2797,7 +2609,6 @@ function applyProfileToUI() {
 }
 
 window.reopenSetupProfile = function() {
-  closeBackendConfigModal();
   if ($('motherNameInput')) $('motherNameInput').value = appMotherName || '';
   if ($('motherPhoneInput')) $('motherPhoneInput').value = appMotherPhone || '';
   if ($('contactNameInput')) $('contactNameInput').value = appEmergencyName || '';
@@ -2936,7 +2747,8 @@ window.switchView = function(viewId) {
     'mother': 'viewMother',
     'relative': 'viewRelative',
     'hospitals': 'viewHospitals',
-    'chatbot': 'viewChatbot'
+    'chatbot': 'viewChatbot',
+    'settings': 'viewSettings'
   };
 
   Object.entries(viewMap).forEach(([k, elId]) => {
@@ -2957,6 +2769,11 @@ window.switchView = function(viewId) {
   } else if (viewId === 'chatbot') {
     const win = document.getElementById('cbWorkspaceHistory');
     if (win) win.scrollTop = win.scrollHeight;
+  } else if (viewId === 'settings') {
+    if ($('otaManifestUrlInput')) $('otaManifestUrlInput').value = getOtaManifestUrl();
+    if ($('languageSelectSettings')) $('languageSelectSettings').value = currentLanguage;
+    applyProfileToUI();
+    updateVersionBadgesUI();
   }
 };
 
@@ -3356,6 +3173,8 @@ window.changeLanguage = function(lang) {
   if (sel) sel.value = lang;
   const selMobile = document.getElementById('languageSelectMobile');
   if (selMobile) selMobile.value = lang;
+  const selSettings = document.getElementById('languageSelectSettings');
+  if (selSettings) selSettings.value = lang;
 
   const hudLang = document.getElementById('cbHudLang');
   if (hudLang) hudLang.textContent = langDisplayNames[lang] || 'English';
@@ -4089,13 +3908,7 @@ async function dispatchChatMessage(userText, historyContainerId, inputElementId)
   if (!hasDirectKey && !hasBackend) {
     const errDiv = document.createElement('div');
     errDiv.className = 'chat-msg ai error-msg';
-    errDiv.innerHTML = '<div>Chatbot API Key is not configured yet. Add your Groq or Gemini API key to chat directly from your phone.</div>';
-    const setupBtn = document.createElement('button');
-    setupBtn.type = 'button';
-    setupBtn.className = 'chat-setup-btn';
-    setupBtn.innerHTML = `${lucideIcon('settings', 13)} <span>Configure Chatbot API</span>`;
-    setupBtn.onclick = () => window.openBackendConfigModal('ai');
-    errDiv.appendChild(setupBtn);
+    errDiv.textContent = 'AI service is currently unavailable. Please try again shortly.';
     hist.appendChild(errDiv);
     hist.scrollTop = hist.scrollHeight;
     return;
@@ -4163,14 +3976,8 @@ async function dispatchChatMessage(userText, historyContainerId, inputElementId)
     errDiv.className = 'chat-msg ai error-msg';
     const errMsg = err.name === 'AbortError'
       ? 'AI request timed out. Please check your internet connection and try again.'
-      : ('Could not reach AI service: ' + (err.message || 'Check your API key or internet connection.'));
-    errDiv.innerHTML = `<div>${escapeHtml(errMsg)}</div>`;
-    const setupBtn = document.createElement('button');
-    setupBtn.type = 'button';
-    setupBtn.className = 'chat-setup-btn';
-    setupBtn.innerHTML = `${lucideIcon('settings', 13)} <span>Check API Settings</span>`;
-    setupBtn.onclick = () => window.openBackendConfigModal('ai');
-    errDiv.appendChild(setupBtn);
+      : ('Could not reach AI service: ' + (err.message || 'Please check your internet connection.'));
+    errDiv.textContent = errMsg;
     hist.appendChild(errDiv);
     hist.scrollTop = hist.scrollHeight;
   } finally {
@@ -4611,6 +4418,29 @@ window.dismissOtaBanner = function() {
   if (banner) banner.classList.add('hidden');
 };
 
+window.dismissOtaNotifyModal = function() {
+  const modal = $('otaNotifyModal');
+  if (modal) modal.classList.add('hidden');
+};
+
+function showUpdateAvailableNotification(remote) {
+  const banner = $('otaUpdateBanner');
+  const title = $('otaBannerTitle');
+  const desc = $('otaBannerDesc');
+  if (title) title.textContent = `Update Available: v${remote.version}`;
+  if (desc) desc.textContent = remote.releaseNotes || 'Tap Update Now to apply without reinstalling.';
+  if (banner) banner.classList.remove('hidden');
+
+  const modal = $('otaNotifyModal');
+  const mTitle = $('otaModalTitle');
+  const mSub = $('otaModalVersionSub');
+  const mNotes = $('otaModalNotes');
+  if (mTitle) mTitle.textContent = `MomCare v${remote.version} Available`;
+  if (mSub) mSub.textContent = `Current: v${installedOtaInfo.activeVersion || APP_BUILTIN_VERSION} -> New: v${remote.version}`;
+  if (mNotes) mNotes.textContent = remote.releaseNotes || 'A new update is ready to install right inside the app without reinstalling.';
+  if (modal) modal.classList.remove('hidden');
+}
+
 window.checkForOtaUpdates = async function(manual = false) {
   const statusEl = $('otaCheckStatus');
   const urlInp = $('otaManifestUrlInput');
@@ -4643,31 +4473,39 @@ window.checkForOtaUpdates = async function(manual = false) {
     }
 
     const sep = manifestUrl.includes('?') ? '&' : '?';
-    const resp = await smartJsonRequest(`${manifestUrl}${sep}t=${Date.now()}`, {
-      method: 'GET',
-      timeoutMs: 10000,
-      headers: { 'Accept': 'application/json' }
-    });
+    const bustUrl = `${manifestUrl}${sep}t=${Date.now()}`;
+    let remote = null;
 
-    if (!resp.ok || !resp.data || !resp.data.versionCode) {
-      throw new Error(`Could not read update manifest (HTTP ${resp.status})`);
+    if (isCapacitorNative && updater && typeof updater.checkManifest === 'function') {
+      const nativeRes = await updater.checkManifest({ url: bustUrl });
+      if (nativeRes && nativeRes.body) {
+        remote = JSON.parse(nativeRes.body);
+      }
+    } else {
+      const resp = await smartJsonRequest(bustUrl, {
+        method: 'GET',
+        timeoutMs: 10000,
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!resp.ok || !resp.data || !resp.data.versionCode) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      remote = resp.data;
     }
 
-    const remote = resp.data;
+    if (!remote || !remote.versionCode) {
+      throw new Error('Invalid update manifest');
+    }
+
     const currentCode = Number(installedOtaInfo.activeVersionCode) || APP_BUILTIN_VERSION_CODE;
 
     if (Number(remote.versionCode) > currentCode && remote.bundleUrl) {
       pendingOtaManifest = remote;
-      const banner = $('otaUpdateBanner');
-      const title = $('otaBannerTitle');
-      const desc = $('otaBannerDesc');
-      if (title) title.textContent = `Update Available: v${remote.version}`;
-      if (desc) desc.textContent = remote.releaseNotes || 'Tap Update Now to apply without reinstalling.';
-      if (banner) banner.classList.remove('hidden');
+      showUpdateAvailableNotification(remote);
 
       if (manual && statusEl) {
         statusEl.style.color = '#4ade80';
-        statusEl.textContent = `New version v${remote.version} found! Tap "Update Now" in the top banner.`;
+        statusEl.textContent = `New version v${remote.version} found! Tap "Update Now".`;
       }
     } else {
       pendingOtaManifest = null;
@@ -4679,7 +4517,10 @@ window.checkForOtaUpdates = async function(manual = false) {
   } catch (err) {
     if (manual && statusEl) {
       statusEl.style.color = '#ff4d6d';
-      statusEl.textContent = 'Update check failed: ' + err.message;
+      const msg = String(err.message || err);
+      statusEl.textContent = msg.includes('404')
+        ? 'Update manifest returned HTTP 404 (if this is a private GitHub repo, add a read-only GITHUB_OTA_TOKEN in .env or host updates/ in a public repo).'
+        : ('Update check failed: ' + msg);
     }
   }
 };
@@ -4688,6 +4529,7 @@ window.applyAvailableOtaUpdate = async function() {
   if (!pendingOtaManifest || !pendingOtaManifest.bundleUrl) return;
   const updater = getMomCareUpdaterPlugin();
   const btn = $('btnApplyOtaUpdate');
+  const modalBtn = $('btnOtaModalUpdateNow');
   const statusEl = $('otaCheckStatus');
 
   if (!updater || typeof updater.downloadAndApply !== 'function') {
@@ -4695,10 +4537,12 @@ window.applyAvailableOtaUpdate = async function() {
     return;
   }
 
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Updating...';
-  }
+  [btn, modalBtn].forEach(b => {
+    if (b) {
+      b.disabled = true;
+      b.textContent = 'Updating...';
+    }
+  });
   if (statusEl) {
     statusEl.style.color = 'var(--text-secondary)';
     statusEl.textContent = `Downloading v${pendingOtaManifest.version}...`;
@@ -4711,10 +4555,12 @@ window.applyAvailableOtaUpdate = async function() {
       versionCode: Number(pendingOtaManifest.versionCode) || 1
     });
   } catch (err) {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'Update Now';
-    }
+    [btn, modalBtn].forEach(b => {
+      if (b) {
+        b.disabled = false;
+        b.textContent = 'Update Now';
+      }
+    });
     if (statusEl) {
       statusEl.style.color = '#ff4d6d';
       statusEl.textContent = 'Failed to apply update: ' + (err.message || err);
@@ -4740,6 +4586,8 @@ window.resetOtaToBuiltIn = async function() {
   }
 };
 
+let lastAutoOtaCheckMs = 0;
+
 async function initOtaUpdater() {
   const updater = getMomCareUpdaterPlugin();
   if (updater && typeof updater.getInstalledVersion === 'function') {
@@ -4751,7 +4599,26 @@ async function initOtaUpdater() {
     } catch (_) {}
   }
   updateVersionBadgesUI();
-  setTimeout(() => checkForOtaUpdates(false), 2500);
+  lastAutoOtaCheckMs = Date.now();
+  checkForOtaUpdates(false);
+
+  // Re-check when user returns to / opens the app
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && (Date.now() - lastAutoOtaCheckMs > 60000)) {
+      lastAutoOtaCheckMs = Date.now();
+      checkForOtaUpdates(false);
+    }
+  });
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
+    try {
+      window.Capacitor.Plugins.App.addListener('appStateChange', ({ isActive }) => {
+        if (isActive && (Date.now() - lastAutoOtaCheckMs > 60000)) {
+          lastAutoOtaCheckMs = Date.now();
+          checkForOtaUpdates(false);
+        }
+      });
+    } catch (_) {}
+  }
 }
 
 // ── Startup Initialization ────────────────────────────────────────────────

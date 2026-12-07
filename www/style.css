@@ -3638,6 +3638,27 @@ body.light-mode .med-act-btn.delete {
   font-family: inherit;
 }
 
+.settings-page-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+.ota-modal-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(37, 99, 235, 0.2));
+  border: 1px solid rgba(6, 182, 212, 0.45);
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 /* Settings Modal */
 .settings-modal-content {
   max-width: 560px;

@@ -20,6 +20,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.plugin.WebView;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -28,6 +29,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
@@ -248,14 +250,107 @@ public class MomCareUpdaterPlugin extends Plugin {
         });
     }
 
+    @PluginMethod
+    public void checkManifest(PluginCall call) {
+        String rawUrl = call.getString("url");
+        if (rawUrl == null || (!rawUrl.startsWith("https://") && !rawUrl.startsWith("http://"))) {
+            call.reject("Invalid manifest URL");
+            return;
+        }
+        executor.execute(() -> {
+            try {
+                String jsonBody = fetchTextWithRedirects(rawUrl, 5);
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("body", jsonBody);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject(e.getMessage(), e);
+            }
+        });
+    }
+
+    private String resolveOtaUrl(String urlStr) {
+        String token = BuildConfig.GITHUB_OTA_TOKEN != null ? BuildConfig.GITHUB_OTA_TOKEN.trim() : "";
+        if (!token.isEmpty() && urlStr.startsWith("https://raw.githubusercontent.com/")) {
+            String rest = urlStr.substring("https://raw.githubusercontent.com/".length());
+            int qIdx = rest.indexOf('?');
+            if (qIdx >= 0) rest = rest.substring(0, qIdx);
+            String[] parts = rest.split("/", 4);
+            if (parts.length == 4) {
+                return "https://api.github.com/repos/" + parts[0] + "/" + parts[1] + "/contents/" + parts[3] + "?ref=" + parts[2];
+            }
+        }
+        return urlStr;
+    }
+
+    private void applyGitHubAuthIfApplicable(HttpURLConnection conn, String urlStr) {
+        String token = BuildConfig.GITHUB_OTA_TOKEN != null ? BuildConfig.GITHUB_OTA_TOKEN.trim() : "";
+        if (token.isEmpty()) return;
+        try {
+            String host = new URL(urlStr).getHost();
+            if (host != null && (host.equals("api.github.com") || host.equals("raw.githubusercontent.com") || host.equals("github.com"))) {
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                if (host.equals("api.github.com")) {
+                    conn.setRequestProperty("Accept", "application/vnd.github.raw+json");
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private String fetchTextWithRedirects(String urlStr, int maxRedirects) throws IOException {
+        String currentUrl = resolveOtaUrl(urlStr);
+        for (int i = 0; i <= maxRedirects; i++) {
+            HttpURLConnection conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(12000);
+            conn.setReadTimeout(15000);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("User-Agent", "MomCare-Android-OTA");
+            applyGitHubAuthIfApplicable(conn, currentUrl);
+            int code = conn.getResponseCode();
+
+            if (code == HttpURLConnection.HTTP_MOVED_TEMP
+                || code == HttpURLConnection.HTTP_MOVED_PERM
+                || code == HttpURLConnection.HTTP_SEE_OTHER
+                || code == 307
+                || code == 308) {
+                String location = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (location == null || location.isEmpty()) throw new IOException("Redirect without Location");
+                currentUrl = new URL(new URL(currentUrl), location).toString();
+                continue;
+            }
+            if (code < 200 || code >= 300) {
+                conn.disconnect();
+                throw new IOException("HTTP " + code);
+            }
+            try (InputStream in = new BufferedInputStream(conn.getInputStream());
+                 ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[4096];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    baos.write(buffer, 0, read);
+                }
+                return baos.toString(StandardCharsets.UTF_8.name());
+            } finally {
+                conn.disconnect();
+            }
+        }
+        throw new IOException("Too many redirects");
+    }
+
     private void downloadFileWithRedirects(String urlStr, File dest, int maxRedirects) throws IOException {
-        String currentUrl = urlStr;
+        String currentUrl = resolveOtaUrl(urlStr);
         for (int i = 0; i <= maxRedirects; i++) {
             HttpURLConnection conn = (HttpURLConnection) new URL(currentUrl).openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(20000);
             conn.setReadTimeout(30000);
             conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("User-Agent", "MomCare-Android-OTA");
+            applyGitHubAuthIfApplicable(conn, currentUrl);
             int code = conn.getResponseCode();
 
             if (code == HttpURLConnection.HTTP_MOVED_TEMP

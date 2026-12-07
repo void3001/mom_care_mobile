@@ -33,11 +33,12 @@ android {
         applicationId "com.karthik.momcare"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "2.0.0"
+        versionCode 3
+        versionName "2.1.0"
         buildConfigField "String", "GROQ_API_KEY", escapeJavaStr(dotEnv.getProperty('GROQ_API_KEY', ''))
         buildConfigField "String", "TELEGRAM_BOT_TOKEN", escapeJavaStr(dotEnv.getProperty('TELEGRAM_BOT_TOKEN', ''))
         buildConfigField "String", "TELEGRAM_CHAT_ID", escapeJavaStr(dotEnv.getProperty('TELEGRAM_CHAT_ID', ''))
+        buildConfigField "String", "GITHUB_OTA_TOKEN", escapeJavaStr(dotEnv.getProperty('GITHUB_OTA_TOKEN', ''))
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
