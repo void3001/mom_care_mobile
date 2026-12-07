@@ -113,17 +113,57 @@ const DEFAULT_OTA_MANIFEST_URL = MOMCARE_DEFAULTS.otaManifestUrl || 'https://raw
 const isCapacitorNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 let momcareBackendUrl = (localStorage.getItem('momcare_backend_url') || MOMCARE_DEFAULTS.backendUrl || '').replace(/\/+$/, '');
 
+// Hidden runtime secrets loaded from native BuildConfig (compiled from .env, never exposed in UI)
+let embeddedRuntimeSecretsLoaded = false;
+const embeddedRuntimeSecrets = {
+  groqApiKey: '',
+  telegramBotToken: '',
+  telegramChatId: ''
+};
+
+async function initEmbeddedRuntimeConfig() {
+  if (embeddedRuntimeSecretsLoaded) return;
+  embeddedRuntimeSecretsLoaded = true;
+  try {
+    const updater = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MomCareUpdater)
+      ? window.Capacitor.Plugins.MomCareUpdater
+      : null;
+    if (updater && typeof updater.getEmbeddedConfig === 'function') {
+      const cfg = await updater.getEmbeddedConfig();
+      if (cfg) {
+        embeddedRuntimeSecrets.groqApiKey = (cfg.groqApiKey || '').trim();
+        embeddedRuntimeSecrets.telegramBotToken = (cfg.telegramBotToken || '').trim();
+        embeddedRuntimeSecrets.telegramChatId = (cfg.telegramChatId || '').trim();
+      }
+    }
+  } catch (_) {}
+}
+
 function getAiConfig() {
   const provider = localStorage.getItem('momcare_ai_provider') || MOMCARE_DEFAULTS.aiProvider || 'auto';
-  const apiKey = (localStorage.getItem('momcare_ai_api_key') || MOMCARE_DEFAULTS.aiApiKey || '').trim();
+  const overrideKey = (localStorage.getItem('momcare_ai_api_key') || '').trim();
+  const builtInKey = (embeddedRuntimeSecrets.groqApiKey || MOMCARE_DEFAULTS.aiApiKey || '').trim();
+  const apiKey = overrideKey || builtInKey;
   const model = (localStorage.getItem('momcare_ai_model') || MOMCARE_DEFAULTS.aiModel || '').trim();
-  return { provider, apiKey, model };
+  return {
+    provider,
+    apiKey,
+    model,
+    hasOverride: !!overrideKey,
+    hasBuiltIn: !!builtInKey
+  };
 }
 
 function getTelegramConfig() {
-  const botToken = (localStorage.getItem('momcare_tg_bot_token') || MOMCARE_DEFAULTS.telegramBotToken || '').trim();
-  const chatId = (localStorage.getItem('momcare_tg_chat_id') || MOMCARE_DEFAULTS.telegramChatId || '').trim();
-  return { botToken, chatId };
+  const overrideToken = (localStorage.getItem('momcare_tg_bot_token') || '').trim();
+  const overrideChatId = (localStorage.getItem('momcare_tg_chat_id') || '').trim();
+  const builtInToken = (embeddedRuntimeSecrets.telegramBotToken || MOMCARE_DEFAULTS.telegramBotToken || '').trim();
+  const builtInChatId = (embeddedRuntimeSecrets.telegramChatId || MOMCARE_DEFAULTS.telegramChatId || '').trim();
+  return {
+    botToken: overrideToken || builtInToken,
+    chatId: overrideChatId || builtInChatId,
+    hasBuiltIn: !!(builtInToken && builtInChatId)
+  };
 }
 
 function getOtaManifestUrl() {
@@ -200,16 +240,30 @@ window.setMomCareBackendUrl = function(url) {
   else localStorage.removeItem('momcare_backend_url');
 };
 
-window.openBackendConfigModal = function(focusSection) {
+window.openBackendConfigModal = async function(focusSection) {
+  await initEmbeddedRuntimeConfig();
   const modal = $('backendConfigModal');
   const aiCfg = getAiConfig();
   const tgCfg = getTelegramConfig();
 
   if ($('aiProviderSelect')) $('aiProviderSelect').value = aiCfg.provider || 'auto';
-  if ($('aiApiKeyInput')) $('aiApiKeyInput').value = aiCfg.apiKey || '';
+  if ($('aiApiKeyInput')) {
+    // Keep built-in key hidden; only show if user explicitly saved an override
+    $('aiApiKeyInput').value = aiCfg.hasOverride ? localStorage.getItem('momcare_ai_api_key') : '';
+    $('aiApiKeyInput').placeholder = aiCfg.hasBuiltIn
+      ? 'Built-in Groq key active & hidden (optional override)'
+      : 'Paste your Groq or Gemini API key';
+  }
   if ($('aiModelInput')) $('aiModelInput').value = aiCfg.model || '';
-  if ($('tgBotTokenInput')) $('tgBotTokenInput').value = tgCfg.botToken || '';
-  if ($('tgChatIdInput')) $('tgChatIdInput').value = tgCfg.chatId || '';
+  if ($('tgBotTokenInput')) {
+    const overrideTgToken = (localStorage.getItem('momcare_tg_bot_token') || '').trim();
+    $('tgBotTokenInput').value = overrideTgToken;
+    $('tgBotTokenInput').placeholder = tgCfg.hasBuiltIn ? 'Built-in Bot Token active & hidden' : '123456789:AAH...';
+  }
+  if ($('tgChatIdInput')) {
+    const overrideTgChat = (localStorage.getItem('momcare_tg_chat_id') || '').trim();
+    $('tgChatIdInput').value = overrideTgChat;
+  }
   if ($('otaManifestUrlInput')) $('otaManifestUrlInput').value = getOtaManifestUrl();
   if ($('backendUrlInput')) $('backendUrlInput').value = momcareBackendUrl || (isCapacitorNative ? '' : window.location.origin);
 
@@ -217,6 +271,11 @@ window.openBackendConfigModal = function(focusSection) {
     const el = $(id);
     if (el) el.textContent = '';
   });
+
+  if (aiCfg.hasBuiltIn && !aiCfg.hasOverride && $('aiConfigStatus')) {
+    $('aiConfigStatus').style.color = '#4ade80';
+    $('aiConfigStatus').textContent = '🔒 Built-in Groq AI key is active and hidden inside the app.';
+  }
 
   if (modal) modal.classList.remove('hidden');
 
@@ -292,8 +351,10 @@ async function callDirectChatbotApi({ message, language, history }) {
     return reply;
   }
 
-  // Groq OpenAI-compatible endpoint
-  const groqModel = model || 'llama-3.3-70b-versatile';
+  // Groq OpenAI-compatible endpoint with automatic fallback across available models
+  const candidateModels = model
+    ? [model]
+    : ['qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
   const messages = [
     { role: 'system', content: systemPrompt },
     ...safeHistory.map(m => ({
@@ -302,27 +363,37 @@ async function callDirectChatbotApi({ message, language, history }) {
     })),
     { role: 'user', content: message }
   ];
-  const res = await smartJsonRequest('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    timeoutMs: 25000,
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: {
-      model: groqModel,
-      messages,
-      temperature: 0.5,
-      max_tokens: 600
+
+  let lastError = 'Groq request failed';
+  for (const groqModel of candidateModels) {
+    const res = await smartJsonRequest('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      timeoutMs: 25000,
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: {
+        model: groqModel,
+        messages,
+        temperature: 0.5,
+        max_tokens: 1024
+      }
+    });
+    if (res.ok) {
+      const reply = res.data?.choices?.[0]?.message?.content;
+      if (reply && String(reply).trim()) return reply;
+      lastError = `Model ${groqModel} returned empty content`;
+      continue;
     }
-  });
-  if (!res.ok) {
-    const errMsg = res.data?.error?.message || `Groq HTTP ${res.status}`;
-    throw new Error(errMsg);
+    lastError = res.data?.error?.message || `Groq HTTP ${res.status}`;
+    const errCode = res.data?.error?.code || '';
+    if (res.status === 404 || errCode === 'model_not_found') {
+      continue;
+    }
+    throw new Error(lastError);
   }
-  const reply = res.data?.choices?.[0]?.message?.content;
-  if (!reply) throw new Error('Groq returned an empty response.');
-  return reply;
+  throw new Error(lastError);
 }
 
 window.saveAndTestAiConfig = async function() {
@@ -337,17 +408,19 @@ window.saveAndTestAiConfig = async function() {
   if (model) localStorage.setItem('momcare_ai_model', model);
   else localStorage.removeItem('momcare_ai_model');
 
-  if (!apiKey) {
+  if (!apiKey && !getAiConfig().apiKey) {
     if (statusEl) {
       statusEl.style.color = '#fbbf24';
       statusEl.textContent = 'API Key cleared. Enter a Groq (gsk_...) or Gemini (AIza...) key to use direct AI chat.';
     }
+    refreshStandbyStatusLabel();
     return;
   }
 
+  const activeCfg = getAiConfig();
   if (statusEl) {
     statusEl.style.color = 'var(--text-secondary)';
-    statusEl.textContent = `Testing ${resolveAiProvider(provider, apiKey).toUpperCase()} API...`;
+    statusEl.textContent = `Testing ${resolveAiProvider(provider, activeCfg.apiKey).toUpperCase()} API...`;
   }
   try {
     const reply = await callDirectChatbotApi({
@@ -3805,6 +3878,7 @@ async function dispatchChatMessage(userText, historyContainerId, inputElementId)
   userDiv.textContent = userText;
   hist.appendChild(userDiv);
 
+  await initEmbeddedRuntimeConfig();
   const aiCfg = getAiConfig();
   const hasDirectKey = !!aiCfg.apiKey;
   const hasBackend = !!momcareBackendUrl || !isCapacitorNative;
@@ -4478,7 +4552,8 @@ async function initOtaUpdater() {
 }
 
 // ── Startup Initialization ────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await initEmbeddedRuntimeConfig();
   let savedTheme = 'dark';
   try {
     savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';

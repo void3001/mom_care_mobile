@@ -54,6 +54,15 @@ public class MomCareUpdaterPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getEmbeddedConfig(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("groqApiKey", BuildConfig.GROQ_API_KEY != null ? BuildConfig.GROQ_API_KEY : "");
+        ret.put("telegramBotToken", BuildConfig.TELEGRAM_BOT_TOKEN != null ? BuildConfig.TELEGRAM_BOT_TOKEN : "");
+        ret.put("telegramChatId", BuildConfig.TELEGRAM_CHAT_ID != null ? BuildConfig.TELEGRAM_CHAT_ID : "");
+        call.resolve(ret);
+    }
+
+    @PluginMethod
     public void getInstalledVersion(PluginCall call) {
         try {
             Context ctx = getContext();

@@ -1,14 +1,43 @@
 apply plugin: 'com.android.application'
 
+def loadDotEnv() {
+    def props = new Properties()
+    def envFile = rootProject.file('../.env')
+    if (envFile.exists()) {
+        envFile.eachLine('UTF-8') { line ->
+            def trimmed = line.trim()
+            if (trimmed && !trimmed.startsWith('#') && trimmed.contains('=')) {
+                def idx = trimmed.indexOf('=')
+                def k = trimmed.substring(0, idx).trim()
+                def v = trimmed.substring(idx + 1).trim()
+                if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+                    v = v.substring(1, v.length() - 1)
+                }
+                props.setProperty(k, v)
+            }
+        }
+    }
+    return props
+}
+
+def dotEnv = loadDotEnv()
+def escapeJavaStr = { String s -> '"' + (s ?: '').replace('\\', '\\\\').replace('"', '\\"') + '"' }
+
 android {
     namespace = "com.karthik.momcare"
     compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        buildConfig = true
+    }
     defaultConfig {
         applicationId "com.karthik.momcare"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0.0"
+        buildConfigField "String", "GROQ_API_KEY", escapeJavaStr(dotEnv.getProperty('GROQ_API_KEY', ''))
+        buildConfigField "String", "TELEGRAM_BOT_TOKEN", escapeJavaStr(dotEnv.getProperty('TELEGRAM_BOT_TOKEN', ''))
+        buildConfigField "String", "TELEGRAM_CHAT_ID", escapeJavaStr(dotEnv.getProperty('TELEGRAM_CHAT_ID', ''))
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
