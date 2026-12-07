@@ -1,9 +1,9 @@
 {
-  "version": "2.1.0",
-  "versionCode": 3,
+  "version": "2.1.1",
+  "versionCode": 4,
   "minApkVersionCode": 1,
-  "releasedAt": "2026-12-07T17:13:46.190Z",
-  "releaseNotes": "Settings tab in bottom bar, cleaner top bar, removed API/Telegram test UI, startup update popup, and private-repo OTA support.",
+  "releasedAt": "2026-12-07T17:21:54.419Z",
+  "releaseNotes": "Verified public OTA update delivery (Settings tab, Lucide icons, larger bottom bar, and PDF export).",
   "bundleUrl": "https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip",
   "mandatory": false
 }
