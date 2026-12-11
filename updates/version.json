@@ -1,9 +1,9 @@
 {
-  "version": "2.1.3",
-  "versionCode": 6,
+  "version": "2.2.0",
+  "versionCode": 7,
   "minApkVersionCode": 1,
-  "releasedAt": "2026-12-07T17:47:27.588Z",
-  "releaseNotes": "Login screen restored, instant OTA check bypassing GitHub 5-min raw CDN cache, and OTA banner visible above login.",
-  "bundleUrl": "https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip?v=6",
+  "releasedAt": "2026-12-10T05:39:36.885Z",
+  "releaseNotes": "Complete 6-language translations, fixed native Android voice-to-text, and smooth entrance animations.",
+  "bundleUrl": "https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/www-bundle.zip?v=7",
   "mandatory": false
 }

@@ -15,14 +15,30 @@
 </head>
 <body>
 
+  <!-- ═══════════════════════════════════════════════════════ APP ENTRANCE ANIMATION -->
+  <div id="appEntranceOverlay" class="app-entrance-overlay" aria-hidden="true">
+    <div class="entrance-card">
+      <div class="entrance-logo-ring">
+        <img src="assets/momcare-logo.png" alt="MomCare" class="entrance-logo-img" />
+      </div>
+      <div class="entrance-ecg-wrap">
+        <svg viewBox="0 0 220 44" width="180" height="36" aria-hidden="true">
+          <path class="entrance-ecg-path" d="M2,24 L44,24 L56,24 L66,10 L76,38 L88,4 L98,40 L108,24 L126,24 L138,16 L150,24 L218,24" />
+        </svg>
+      </div>
+      <h1 class="entrance-title">MOMCARE 360</h1>
+      <p class="entrance-subtitle">Maternal &amp; Fetal Smart Care</p>
+    </div>
+  </div>
+
   <!-- ═══════════════════════════════════════════════════════ IN-APP OTA UPDATE BANNER -->
   <div id="otaUpdateBanner" class="ota-update-banner hidden" role="status" aria-live="polite">
     <div class="ota-banner-text">
-      <strong id="otaBannerTitle">Update Available</strong>
-      <span id="otaBannerDesc">A newer version is ready to install without reinstalling the app.</span>
+      <strong id="otaBannerTitle" data-i18n="otaBannerTitle">Update Available</strong>
+      <span id="otaBannerDesc" data-i18n="otaBannerDesc">A newer version is ready to install without reinstalling the app.</span>
     </div>
     <div class="ota-banner-actions">
-      <button type="button" id="btnApplyOtaUpdate" class="ota-btn-primary" onclick="applyAvailableOtaUpdate()">Update Now</button>
+      <button type="button" id="btnApplyOtaUpdate" class="ota-btn-primary" onclick="applyAvailableOtaUpdate()" data-i18n="btnUpdateNow">Update Now</button>
       <button type="button" class="ota-btn-dismiss" onclick="dismissOtaBanner()" aria-label="Dismiss update">&times;</button>
     </div>
   </div>
@@ -31,16 +47,16 @@
   <div id="sosAlertOverlay" class="sos-overlay hidden" role="alert" aria-live="assertive">
     <div class="sos-alert-box">
       <div class="sos-icon-big"><i data-lucide="siren" data-size="48"></i></div>
-      <h2>EMERGENCY SOS TRIGGERED</h2>
-      <p class="sos-subtitle">3 Push Button Presses Detected</p>
+      <h2 data-i18n="sosTitle">EMERGENCY SOS TRIGGERED</h2>
+      <p class="sos-subtitle" data-i18n="sosSubtitle">3 Push Button Presses Detected</p>
       <div class="sos-phone-badge">
-        <span class="sos-phone-label">EMERGENCY MOBILE:</span>
+        <span class="sos-phone-label" data-i18n="sosEmergencyMobile">EMERGENCY MOBILE:</span>
         <span class="sos-phone-number" id="sosEmergencyPhoneDisplay">+91 9994684450</span>
       </div>
-      <p class="sos-action-desc">Direct emergency calling sequence initiated &amp; Telegram alert dispatched.</p>
+      <p class="sos-action-desc" data-i18n="sosActionDesc">Direct emergency calling sequence initiated &amp; Telegram alert dispatched.</p>
       <div class="sos-btn-group">
-        <a href="tel:+919994684450" id="sosCallLink" class="sos-call-btn"><i data-lucide="phone" data-size="16"></i> <span>Call Emergency Now</span></a>
-        <button id="dismissSosAlert" class="sos-ack-btn" onclick="dismissSos()">Acknowledge</button>
+        <a href="tel:+919994684450" id="sosCallLink" class="sos-call-btn"><i data-lucide="phone" data-size="16"></i> <span data-i18n="sosCallNow">Call Emergency Now</span></a>
+        <button id="dismissSosAlert" class="sos-ack-btn" onclick="dismissSos()" data-i18n="btnAcknowledge">Acknowledge</button>
       </div>
     </div>
   </div>
@@ -49,10 +65,10 @@
   <div id="fallAlertOverlay" class="fall-overlay hidden" role="alert" aria-live="assertive">
     <div class="fall-alert-box">
       <div class="fall-icon-big"><i data-lucide="alert-triangle" data-size="48"></i></div>
-      <h2>FALL DETECTED</h2>
-      <p>Impact force exceeded safe threshold.</p>
-      <p class="fall-location">Alert dispatched to caregiver &amp; Telegram</p>
-      <button id="dismissFallAlert" onclick="dismissFall()">Acknowledge Alert</button>
+      <h2 data-i18n="fallTitle">FALL DETECTED</h2>
+      <p data-i18n="fallThresholdDesc">Impact force exceeded safe threshold.</p>
+      <p class="fall-location" data-i18n="fallAlertDispatched">Alert dispatched to caregiver &amp; Telegram</p>
+      <button id="dismissFallAlert" onclick="dismissFall()" data-i18n="btnAcknowledgeAlert">Acknowledge Alert</button>
     </div>
   </div>
 
@@ -62,36 +78,36 @@
       <div class="login-logo-wrap">
         <img src="assets/momcare-logo.png" alt="MomCare Logo" class="login-logo" />
       </div>
-      <h2>MomCare Setup</h2>
-      <p class="login-subtitle">Step 1: Patient Details</p>
+      <h2 data-i18n="loginTitle">MomCare Setup</h2>
+      <p class="login-subtitle" data-i18n="loginStep1Sub">Step 1: Patient Details</p>
       <div class="input-group">
-        <label for="motherNameInput">Mother's Name</label>
-        <input type="text" id="motherNameInput" placeholder="e.g. Ananya" autocomplete="off" />
+        <label for="motherNameInput" data-i18n="labelMotherName">Mother's Name</label>
+        <input type="text" id="motherNameInput" placeholder="e.g. Ananya" data-i18n-placeholder="phMotherName" autocomplete="off" />
       </div>
       <div class="input-group">
-        <label for="motherPhoneInput">Mother's Phone Number</label>
+        <label for="motherPhoneInput" data-i18n="labelMotherPhone">Mother's Phone Number</label>
         <input type="tel" id="motherPhoneInput" placeholder="e.g. +919876543210" autocomplete="off" />
       </div>
       <p id="loginErrorStep1" class="login-error hidden" role="alert"></p>
-      <button type="button" class="login-btn" onclick="nextLoginStep()"><span>Next</span> <i data-lucide="arrow-right" data-size="16"></i></button>
+      <button type="button" class="login-btn" onclick="nextLoginStep()"><span data-i18n="btnNext">Next</span> <i data-lucide="arrow-right" data-size="16"></i></button>
     </div>
 
     <div class="login-box hidden" id="loginStep2">
       <div class="login-logo-wrap">
         <img src="assets/momcare-logo.png" alt="MomCare Logo" class="login-logo" />
       </div>
-      <h2>MomCare Setup</h2>
-      <p class="login-subtitle">Step 2: Emergency Contact</p>
+      <h2 data-i18n="loginTitle">MomCare Setup</h2>
+      <p class="login-subtitle" data-i18n="loginStep2Sub">Step 2: Emergency Contact</p>
       <div class="input-group">
-        <label for="contactNameInput">Contact Name</label>
-        <input type="text" id="contactNameInput" placeholder="e.g. Karthik" autocomplete="off" />
+        <label for="contactNameInput" data-i18n="labelContactName">Contact Name</label>
+        <input type="text" id="contactNameInput" placeholder="e.g. Karthik" data-i18n-placeholder="phContactName" autocomplete="off" />
       </div>
       <div class="input-group">
-        <label for="contactPhoneInput">Contact Phone</label>
+        <label for="contactPhoneInput" data-i18n="labelContactPhone">Contact Phone</label>
         <input type="tel" id="contactPhoneInput" placeholder="e.g. +919994684450" autocomplete="off" />
       </div>
       <p id="loginErrorStep2" class="login-error hidden" role="alert"></p>
-      <button type="button" class="login-btn" onclick="finishLogin()">Start Monitoring</button>
+      <button type="button" class="login-btn" onclick="finishLogin()" data-i18n="btnStartMonitoring">Start Monitoring</button>
     </div>
   </div>
 
@@ -104,7 +120,7 @@
           <span class="logo-text">MomCare</span>
           <span class="app-ver-chip" id="headerAppVersion">v2.1.0</span>
         </div>
-        <div class="header-subtitle">Passive Maternal Surveillance &mdash; BLE / WiFi</div>
+        <div class="header-subtitle" data-i18n="headerSubtitle">Passive Maternal Surveillance &mdash; BLE / WiFi</div>
       </div>
 
       <div class="header-right">
@@ -125,11 +141,11 @@
     <div class="header-center">
       <div class="live-indicator" id="liveIndicator">
         <div class="live-dot"></div>
-        <span>LIVE</span>
+        <span data-i18n="badgeLive">LIVE</span>
       </div>
-      <button class="nav-btn" onclick="openModal('historyModal')"><i data-lucide="history" data-size="14"></i> <span>History</span></button>
-      <button class="nav-btn" onclick="openModal('compareModal')"><i data-lucide="bar-chart-2" data-size="14"></i> <span>Compare</span></button>
-      <button id="exportReportBtn" class="nav-btn export-report-btn" onclick="openExportReportModal()"><i data-lucide="file-down" data-size="14"></i> <span>Report</span></button>
+      <button class="nav-btn" onclick="openModal('historyModal')"><i data-lucide="history" data-size="14"></i> <span data-i18n="btnHistory">History</span></button>
+      <button class="nav-btn" onclick="openModal('compareModal')"><i data-lucide="bar-chart-2" data-size="14"></i> <span data-i18n="btnCompare">Compare</span></button>
+      <button id="exportReportBtn" class="nav-btn export-report-btn" onclick="openExportReportModal()"><i data-lucide="file-down" data-size="14"></i> <span data-i18n="btnReport">Report</span></button>
     </div>
   </header>
 
@@ -195,12 +211,12 @@
         <i data-lucide="bluetooth" data-size="20"></i>
       </div>
       <div class="ble-banner-info">
-        <div class="ble-banner-title">Bluetooth Standby</div>
-        <div class="ble-banner-desc">Connect MomCare ESP32 to stream live ECG, BPM, kicks &amp; temperature.</div>
+        <div class="ble-banner-title" data-i18n="bleStandbyTitle">Bluetooth Standby</div>
+        <div class="ble-banner-desc" data-i18n="bleStandbyDesc">Connect MomCare ESP32 to stream live ECG, BPM, kicks &amp; temperature.</div>
       </div>
       <button class="ble-banner-action-btn" onclick="document.getElementById('btnConnectBLE').click()">
         <i data-lucide="bluetooth" data-size="15"></i>
-        <span>Connect ESP32</span>
+        <span data-i18n="btnConnectEsp32">Connect ESP32</span>
       </button>
     </div>
 
@@ -209,7 +225,7 @@
 
       <div class="kpi-card card-bpm" id="cardBpm">
         <div class="kpi-body">
-          <div class="kpi-label">Heart Rate</div>
+          <div class="kpi-label" data-i18n="kpiHeartRate">Heart Rate</div>
           <div class="kpi-value"><span id="valBpm">0</span><span class="kpi-unit">BPM</span></div>
           <div class="kpi-status" id="statusBpm">0 BPM</div>
         </div>
@@ -218,7 +234,7 @@
 
       <div class="kpi-card card-temp" id="cardTemp">
         <div class="kpi-body">
-          <div class="kpi-label">Temperature</div>
+          <div class="kpi-label" data-i18n="kpiTemperature">Temperature</div>
           <div class="kpi-value"><span id="valTemp">0</span><span class="kpi-unit">°C</span></div>
           <div class="kpi-status" id="statusTemp" style="color: #8ba3c7;">0 °C</div>
         </div>
@@ -232,16 +248,16 @@
 
       <div class="kpi-card card-kicks" id="cardKicks">
         <div class="kpi-body">
-          <div class="kpi-label">Fetal Kicks</div>
-          <div class="kpi-value"><span id="valKicks">0</span><span class="kpi-unit">today</span></div>
+          <div class="kpi-label" data-i18n="kpiFetalKicks">Fetal Kicks</div>
+          <div class="kpi-value"><span id="valKicks">0</span><span class="kpi-unit" data-i18n="unitToday">today</span></div>
           <div class="kpi-status" id="statusKicks">0 kicks</div>
         </div>
-        <button class="kick-reset-btn" onclick="resetKicks()" title="Reset counter to zero">Reset</button>
+        <button class="kick-reset-btn" onclick="resetKicks()" title="Reset counter to zero" data-i18n="btnReset">Reset</button>
       </div>
 
       <div class="kpi-card card-motion" id="cardMotion">
         <div class="kpi-body">
-          <div class="kpi-label">Motion (G)</div>
+          <div class="kpi-label" data-i18n="kpiMotion">Motion (G)</div>
           <div class="kpi-value"><span id="valMotion">0.00</span><span class="kpi-unit">G</span></div>
           <div class="kpi-status" id="statusMotion">0.00 G</div>
         </div>
@@ -252,8 +268,8 @@
 
       <div class="kpi-card card-piezo" id="cardPiezo">
         <div class="kpi-body">
-          <div class="kpi-label">Piezo Impact</div>
-          <div class="kpi-value"><span id="valPiezo">0</span><span class="kpi-unit">raw</span></div>
+          <div class="kpi-label" data-i18n="kpiPiezo">Piezo Impact</div>
+          <div class="kpi-value"><span id="valPiezo">0</span><span class="kpi-unit" data-i18n="unitRaw">raw</span></div>
           <div class="kpi-status" id="statusPiezo">0 raw</div>
         </div>
         <div class="piezo-visualizer" id="piezoBar"></div>
@@ -261,9 +277,9 @@
 
       <div class="kpi-card card-fall" id="cardFall">
         <div class="kpi-body">
-          <div class="kpi-label">Fall Status</div>
-          <div class="kpi-value fall-status-text" id="valFall">SAFE</div>
-          <div class="kpi-status" id="statusFall">No incidents</div>
+          <div class="kpi-label" data-i18n="kpiFallStatus">Fall Status</div>
+          <div class="kpi-value fall-status-text" id="valFall" data-i18n="statusSafe">SAFE</div>
+          <div class="kpi-status" id="statusFall" data-i18n="statusNoIncidents">No incidents</div>
         </div>
         <div class="fall-icon-badge" id="fallIcon">OK</div>
       </div>
@@ -276,8 +292,8 @@
       <div class="chart-panel ecg-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>ECG Waveform — AD8232</span>
-            <span class="panel-badge live-badge">LIVE</span>
+            <span data-i18n="chartEcgTitle">ECG Waveform — AD8232</span>
+            <span class="panel-badge live-badge" data-i18n="badgeLive">LIVE</span>
           </div>
           <div class="ecg-bpm-display">
             <span id="ecgBpmDisplay">0 BPM</span>
@@ -292,7 +308,7 @@
       <div class="chart-panel bpm-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>Heart Rate Trend</span>
+            <span data-i18n="chartBpmTitle">Heart Rate Trend</span>
           </div>
         </div>
         <canvas id="bpmChart" width="420" height="150" aria-label="Heart rate trend chart"></canvas>
@@ -306,7 +322,7 @@
       <div class="chart-panel temp-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>Temperature Trend — LM35D</span>
+            <span data-i18n="chartTempTitle">Temperature Trend — LM35D</span>
           </div>
         </div>
         <canvas id="tempChart" width="340" height="150" aria-label="Temperature trend chart"></canvas>
@@ -315,7 +331,7 @@
       <div class="chart-panel motion-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>Motion Activity — MPU6050</span>
+            <span data-i18n="chartMotionTitle">Motion Activity — MPU6050</span>
           </div>
         </div>
         <canvas id="motionChart" width="340" height="150" aria-label="Motion activity chart"></canvas>
@@ -324,7 +340,7 @@
       <div class="chart-panel kick-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>Fetal Kick Log — Piezo</span>
+            <span data-i18n="chartKickTitle">Fetal Kick Log — Piezo</span>
           </div>
         </div>
         <canvas id="kickChart" width="340" height="150" aria-label="Fetal kick log chart"></canvas>
@@ -337,14 +353,14 @@
       <div class="panel alert-log-panel" style="flex:1">
         <div class="panel-header">
           <div class="panel-title">
-            <span>Alert Log</span>
+            <span data-i18n="alertLogTitle">Alert Log</span>
           </div>
           <div style="display: flex; gap: 10px; align-items: center;">
-            <button class="clear-btn" onclick="clearAlerts()" id="clearAlertsBtn">Clear</button>
+            <button class="clear-btn" onclick="clearAlerts()" id="clearAlertsBtn" data-i18n="btnClear">Clear</button>
           </div>
         </div>
         <div class="alert-log-body" id="alertLog">
-          <div class="alert-log-empty">No alerts yet. System monitoring...</div>
+          <div class="alert-log-empty" data-i18n="alertLogEmpty">No alerts yet. System monitoring...</div>
         </div>
       </div>
     </section>
@@ -353,43 +369,43 @@
     <section class="ai-insights-row" aria-label="AI Health Insights">
       <div class="section-header ai-section-header">
         <div class="ai-title-wrap">
-          <h2 class="section-title"><i data-lucide="sparkles" data-size="18"></i> <span>Edge AI Insights &amp; Predictions</span></h2>
-          <span class="ai-disclaimer">For early warning &amp; monitoring. Consult a doctor.</span>
+          <h2 class="section-title"><i data-lucide="sparkles" data-size="18"></i> <span data-i18n="aiInsightsTitle">Edge AI Insights &amp; Predictions</span></h2>
+          <span class="ai-disclaimer" data-i18n="aiDisclaimer">For early warning &amp; monitoring. Consult a doctor.</span>
         </div>
         <div class="ai-controls">
           <label class="med-adherence-toggle" title="Medicine Adherence">
             <input type="checkbox" id="medAdherence" checked>
-            <span>Meds Taken</span>
+            <span data-i18n="labelMedsTaken">Meds Taken</span>
           </label>
-          <button class="doctor-dashboard-btn" onclick="openModal('doctorModal')">AI Summary</button>
+          <button class="doctor-dashboard-btn" onclick="openModal('doctorModal')" data-i18n="btnAiSummary">AI Summary</button>
         </div>
       </div>
       
       <div class="ai-cards-grid">
         <div class="ai-card" id="aiFetalCard">
-          <div class="ai-card-header">Fetal Movement Analysis</div>
+          <div class="ai-card-header" data-i18n="aiFetalTitle">Fetal Movement Analysis</div>
           <div class="ai-card-body">
-            <div class="ai-stat-row"><span>Personal Baseline:</span> <span id="aiFetalBaseline" class="val-highlight">--</span></div>
-            <div class="ai-stat-row"><span>Today's Trend:</span> <span id="aiFetalDeviation" class="val-highlight">--%</span></div>
-            <div class="ai-risk-badge" id="aiFetalRisk">MONITORING</div>
+            <div class="ai-stat-row"><span data-i18n="aiPersonalBaseline">Personal Baseline:</span> <span id="aiFetalBaseline" class="val-highlight">--</span></div>
+            <div class="ai-stat-row"><span data-i18n="aiTodaysTrend">Today's Trend:</span> <span id="aiFetalDeviation" class="val-highlight">--%</span></div>
+            <div class="ai-risk-badge" id="aiFetalRisk" data-i18n="aiStatusMonitoring">MONITORING</div>
           </div>
         </div>
         
         <div class="ai-card" id="aiTrendCard">
-          <div class="ai-card-header">Pregnancy Health Trends</div>
+          <div class="ai-card-header" data-i18n="aiTrendTitle">Pregnancy Health Trends</div>
           <div class="ai-card-body">
             <div class="risk-gauge-container">
               <div class="risk-score" id="aiTrendScore">--</div>
-              <div class="risk-label" id="aiTrendCategory">GATHERING DATA</div>
+              <div class="risk-label" id="aiTrendCategory" data-i18n="aiStatusGathering">GATHERING DATA</div>
             </div>
             <ul class="ai-explanations" id="aiTrendExplanations">
-              <li>Collecting baseline data...</li>
+              <li data-i18n="aiCollectingBaseline">Collecting baseline data...</li>
             </ul>
           </div>
         </div>
 
         <div class="ai-card" id="aiNutritionCard">
-          <div class="ai-card-header">AI Personalized Nutrition</div>
+          <div class="ai-card-header" data-i18n="aiNutritionTitle">AI Personalized Nutrition</div>
           <div class="ai-card-body">
             <div class="nutrition-focus" id="aiNutritionFocus">--</div>
             <ul class="nutrition-list" id="aiNutritionRecs"></ul>
@@ -406,42 +422,42 @@
     <section id="medicineSection" class="medicine-section-row" aria-label="Doctor Medicine Prescription and Telegram Reminders">
       <div class="section-header medicine-section-header">
         <div class="ai-title-wrap">
-          <h2 class="section-title"><i data-lucide="pill" data-size="18"></i> <span>Medicine &amp; Reminders</span></h2>
-          <span class="ai-disclaimer">Schedule daily reminders &amp; automated notifications</span>
+          <h2 class="section-title"><i data-lucide="pill" data-size="18"></i> <span data-i18n="medSectionTitle">Medicine &amp; Reminders</span></h2>
+          <span class="ai-disclaimer" data-i18n="medSectionSub">Schedule daily reminders &amp; automated notifications</span>
         </div>
       </div>
 
       <div class="medicine-layout-grid">
         <div class="medicine-prescribe-card">
-          <h3>Prescription Form</h3>
+          <h3 data-i18n="medFormTitle">Prescription Form</h3>
           <div class="med-form-grid">
             <div class="med-field">
-              <label for="medDoctorInput">Prescribing Doctor</label>
+              <label for="medDoctorInput" data-i18n="medDoctorLabel">Prescribing Doctor</label>
               <input type="text" id="medDoctorInput" placeholder="e.g. Dr. Priya Ramanathan" />
             </div>
             <div class="med-field">
-              <label for="medNameInput">Medicine Name</label>
+              <label for="medNameInput" data-i18n="medNameLabel">Medicine Name</label>
               <input type="text" id="medNameInput" placeholder="e.g. Iron &amp; Folic Acid (IFA)" />
             </div>
             <div class="med-field">
-              <label for="medDosageInput">Dosage / Instructions</label>
+              <label for="medDosageInput" data-i18n="medDosageLabel">Dosage / Instructions</label>
               <input type="text" id="medDosageInput" placeholder="e.g. 1 tablet after breakfast" />
             </div>
             <div class="med-field">
-              <label for="medTimeInput">Reminder Time (Daily)</label>
+              <label for="medTimeInput" data-i18n="medTimeLabel">Reminder Time (Daily)</label>
               <input type="time" id="medTimeInput" value="09:00" />
             </div>
           </div>
-          <button type="button" class="med-prescribe-btn" onclick="addDoctorMedicine()">Prescribe &amp; Enable Telegram Reminder</button>
+          <button type="button" class="med-prescribe-btn" onclick="addDoctorMedicine()" data-i18n="medPrescribeBtn">Prescribe &amp; Enable Telegram Reminder</button>
         </div>
 
         <div class="medicine-schedule-card">
           <div class="med-schedule-head">
-            <h3>Prescribed Schedule</h3>
+            <h3 data-i18n="medScheduleTitle">Prescribed Schedule</h3>
             <span class="med-count-badge" id="medScheduleCount">0 Scheduled</span>
           </div>
           <div id="medicineScheduleList" class="medicine-schedule-list">
-            <div class="med-empty-state">No medicines prescribed yet. Add a medicine and reminder time.</div>
+            <div class="med-empty-state" data-i18n="medEmptyState">No medicines prescribed yet. Add a medicine and reminder time.</div>
           </div>
         </div>
       </div>
@@ -478,7 +494,7 @@
       <section class="kpi-grid" aria-label="Mother vital statistics">
         <div class="kpi-card card-bpm" id="motherCardBpm">
           <div class="kpi-body">
-            <div class="kpi-label">Heart Rate</div>
+            <div class="kpi-label" data-i18n="kpiHeartRate">Heart Rate</div>
             <div class="kpi-value"><span id="motherValBpm">0</span><span class="kpi-unit">BPM</span></div>
             <div class="kpi-status" id="motherStatusBpm">0 BPM</div>
           </div>
@@ -487,7 +503,7 @@
 
         <div class="kpi-card card-temp" id="motherCardTemp">
           <div class="kpi-body">
-            <div class="kpi-label">Temperature</div>
+            <div class="kpi-label" data-i18n="kpiTemperature">Temperature</div>
             <div class="kpi-value"><span id="motherValTemp">0</span><span class="kpi-unit">°C</span></div>
             <div class="kpi-status" id="motherStatusTemp" style="color: #8ba3c7;">0 °C</div>
           </div>
@@ -501,16 +517,16 @@
 
         <div class="kpi-card card-kicks" id="motherCardKicks">
           <div class="kpi-body">
-            <div class="kpi-label">Fetal Kicks</div>
-            <div class="kpi-value"><span id="motherValKicks">0</span><span class="kpi-unit">today</span></div>
+            <div class="kpi-label" data-i18n="kpiFetalKicks">Fetal Kicks</div>
+            <div class="kpi-value"><span id="motherValKicks">0</span><span class="kpi-unit" data-i18n="unitToday">today</span></div>
             <div class="kpi-status" id="motherStatusKicks">0 kicks</div>
           </div>
-          <button class="kick-reset-btn" onclick="resetKicks()" title="Reset counter to zero">Reset</button>
+          <button class="kick-reset-btn" onclick="resetKicks()" title="Reset counter to zero" data-i18n="btnReset">Reset</button>
         </div>
 
         <div class="kpi-card card-motion" id="motherCardMotion">
           <div class="kpi-body">
-            <div class="kpi-label">Motion (G)</div>
+            <div class="kpi-label" data-i18n="kpiMotion">Motion (G)</div>
             <div class="kpi-value"><span id="motherValMotion">0.00</span><span class="kpi-unit">G</span></div>
             <div class="kpi-status" id="motherStatusMotion">0.00 G</div>
           </div>
@@ -521,8 +537,8 @@
 
         <div class="kpi-card card-piezo" id="motherCardPiezo">
           <div class="kpi-body">
-            <div class="kpi-label">Piezo Impact</div>
-            <div class="kpi-value"><span id="motherValPiezo">0</span><span class="kpi-unit">raw</span></div>
+            <div class="kpi-label" data-i18n="kpiPiezo">Piezo Impact</div>
+            <div class="kpi-value"><span id="motherValPiezo">0</span><span class="kpi-unit" data-i18n="unitRaw">raw</span></div>
             <div class="kpi-status" id="motherStatusPiezo">0 raw</div>
           </div>
           <div class="piezo-visualizer" id="motherPiezoBar"></div>
@@ -530,9 +546,9 @@
 
         <div class="kpi-card card-fall" id="motherCardFall">
           <div class="kpi-body">
-            <div class="kpi-label">Fall Status</div>
-            <div class="kpi-value fall-status-text" id="motherValFall">SAFE</div>
-            <div class="kpi-status" id="motherStatusFall">No incidents</div>
+            <div class="kpi-label" data-i18n="kpiFallStatus">Fall Status</div>
+            <div class="kpi-value fall-status-text" id="motherValFall" data-i18n="statusSafe">SAFE</div>
+            <div class="kpi-status" id="motherStatusFall" data-i18n="statusNoIncidents">No incidents</div>
           </div>
           <div class="fall-icon-badge" id="motherFallIcon">OK</div>
         </div>
@@ -567,7 +583,7 @@
             <span class="mic-icon"><i data-lucide="mic" data-size="16"></i></span>
             <span class="mic-text" id="txtMicMother" data-i18n="btnSpeak">Speak</span>
           </button>
-          <input type="text" id="inputMotherChat" placeholder="Ask health question..." onkeypress="handleMotherChatEnter(event)" />
+          <input type="text" id="inputMotherChat" placeholder="Ask health question..." data-i18n-placeholder="phAskMother" onkeypress="handleMotherChatEnter(event)" />
           <button class="chat-send-btn" onclick="sendMotherChatMessage()" data-i18n="btnSend">Send</button>
         </div>
         <div class="voice-status-feedback" id="voiceFeedbackMother"></div>
@@ -586,28 +602,28 @@
 
       <div class="caregiver-emergency-banner" id="caregiverEmergencyBanner">
         <div class="emerg-header-row">
-          <div class="emerg-badge-pulse"><i data-lucide="siren" data-size="17"></i> <span>EMERGENCY MONITORING</span></div>
+          <div class="emerg-badge-pulse"><i data-lucide="siren" data-size="17"></i> <span data-i18n="emergMonitoringBadge">EMERGENCY MONITORING</span></div>
           <div class="emerg-status-label" id="caregiverEmergStatusLabel"><span class="inline-dot safe"></span> No active emergency</div>
         </div>
         <div class="emerg-details-grid hidden" id="caregiverEmergDetails">
           <div class="emerg-detail-card">
-            <div class="emerg-detail-title"><i data-lucide="alert-triangle" data-size="13"></i> Event Type</div>
+            <div class="emerg-detail-title"><i data-lucide="alert-triangle" data-size="13"></i> <span data-i18n="relEventTypeLabel">Event Type</span></div>
             <div class="emerg-detail-value danger" id="relEmergEventType">Possible Fall Detected</div>
             <div class="emerg-detail-sub" id="relEmergEventDesc">High-G impact confirmed by MPU6050 sensor array</div>
           </div>
           <div class="emerg-detail-card">
-            <div class="emerg-detail-title"><i data-lucide="clock" data-size="13"></i> Event Time</div>
+            <div class="emerg-detail-title"><i data-lucide="clock" data-size="13"></i> <span data-i18n="relEventTimeLabel">Event Time</span></div>
             <div class="emerg-detail-value" id="relEmergEventTime">--:--:--</div>
             <div class="emerg-detail-sub">Real-time IoT Telemetry Timestamp</div>
           </div>
           <div class="emerg-detail-card">
-            <div class="emerg-detail-title"><i data-lucide="map-pin" data-size="13"></i> Location</div>
+            <div class="emerg-detail-title"><i data-lucide="map-pin" data-size="13"></i> <span data-i18n="relLocationLabel">Location</span></div>
             <div class="emerg-detail-value highlight">Sri Shakthi College of Engg &amp; Tech</div>
             <div class="emerg-detail-sub">L&amp;T Bypass, Chinniyampalayam, Coimbatore</div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Sri+Shakthi+Institute+of+Engineering+and+Technology+Coimbatore" target="_blank" class="emerg-map-link"><i data-lucide="navigation" data-size="13"></i> Open Map Route</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=Sri+Shakthi+Institute+of+Engineering+and+Technology+Coimbatore" target="_blank" class="emerg-map-link"><i data-lucide="navigation" data-size="13"></i> <span data-i18n="relOpenMapRoute">Open Map Route</span></a>
           </div>
           <div class="emerg-detail-card">
-            <div class="emerg-detail-title"><i data-lucide="send" data-size="13"></i> Caregiver Notification</div>
+            <div class="emerg-detail-title"><i data-lucide="send" data-size="13"></i> <span data-i18n="relNotifyLabel">Caregiver Notification</span></div>
             <div class="emerg-detail-value ok" id="relEmergNotifyStatus">Dispatched to Telegram</div>
             <div class="emerg-detail-sub">Sent to registered emergency contact</div>
           </div>
@@ -629,13 +645,13 @@
       <div class="relative-vitals-section">
         <div class="section-title-wrap">
           <h3 data-i18n="relSectionVitalsTitle">Mother's Live Health Status</h3>
-          <span class="sync-tag"><i data-lucide="zap" data-size="13"></i> Live Synced</span>
+          <span class="sync-tag"><i data-lucide="zap" data-size="13"></i> <span data-i18n="tagLiveSynced">Live Synced</span></span>
         </div>
 
         <section class="kpi-grid" aria-label="Caregiver vital statistics">
           <div class="kpi-card card-bpm" id="relCardBpm">
             <div class="kpi-body">
-              <div class="kpi-label">Heart Rate</div>
+              <div class="kpi-label" data-i18n="kpiHeartRate">Heart Rate</div>
               <div class="kpi-value"><span id="relValBpm">0</span><span class="kpi-unit">BPM</span></div>
               <div class="kpi-status" id="relStatusBpm">0 BPM</div>
             </div>
@@ -644,7 +660,7 @@
 
           <div class="kpi-card card-temp" id="relCardTemp">
             <div class="kpi-body">
-              <div class="kpi-label">Temperature</div>
+              <div class="kpi-label" data-i18n="kpiTemperature">Temperature</div>
               <div class="kpi-value"><span id="relValTemp">0</span><span class="kpi-unit">°C</span></div>
               <div class="kpi-status" id="relStatusTemp" style="color: #8ba3c7;">0 °C</div>
             </div>
@@ -658,16 +674,16 @@
 
           <div class="kpi-card card-kicks" id="relCardKicks">
             <div class="kpi-body">
-              <div class="kpi-label">Fetal Kicks</div>
-              <div class="kpi-value"><span id="relValKicks">0</span><span class="kpi-unit">today</span></div>
+              <div class="kpi-label" data-i18n="kpiFetalKicks">Fetal Kicks</div>
+              <div class="kpi-value"><span id="relValKicks">0</span><span class="kpi-unit" data-i18n="unitToday">today</span></div>
               <div class="kpi-status" id="relStatusKicks">0 kicks</div>
             </div>
-            <button class="kick-reset-btn" onclick="resetKicks()" title="Reset counter to zero">Reset</button>
+            <button class="kick-reset-btn" onclick="resetKicks()" title="Reset counter to zero" data-i18n="btnReset">Reset</button>
           </div>
 
           <div class="kpi-card card-motion" id="relCardMotion">
             <div class="kpi-body">
-              <div class="kpi-label">Motion (G)</div>
+              <div class="kpi-label" data-i18n="kpiMotion">Motion (G)</div>
               <div class="kpi-value"><span id="relValMotion">0.00</span><span class="kpi-unit">G</span></div>
               <div class="kpi-status" id="relStatusMotion">0.00 G</div>
             </div>
@@ -678,8 +694,8 @@
 
           <div class="kpi-card card-piezo" id="relCardPiezo">
             <div class="kpi-body">
-              <div class="kpi-label">Piezo Impact</div>
-              <div class="kpi-value"><span id="relValPiezo">0</span><span class="kpi-unit">raw</span></div>
+              <div class="kpi-label" data-i18n="kpiPiezo">Piezo Impact</div>
+              <div class="kpi-value"><span id="relValPiezo">0</span><span class="kpi-unit" data-i18n="unitRaw">raw</span></div>
               <div class="kpi-status" id="relStatusPiezo">0 raw</div>
             </div>
             <div class="piezo-visualizer" id="relPiezoBar"></div>
@@ -687,9 +703,9 @@
 
           <div class="kpi-card card-fall" id="relCardFall">
             <div class="kpi-body">
-              <div class="kpi-label">Fall Status</div>
-              <div class="kpi-value fall-status-text" id="relValFall">SAFE</div>
-              <div class="kpi-status" id="relStatusFall">No incidents</div>
+              <div class="kpi-label" data-i18n="kpiFallStatus">Fall Status</div>
+              <div class="kpi-value fall-status-text" id="relValFall" data-i18n="statusSafe">SAFE</div>
+              <div class="kpi-status" id="relStatusFall" data-i18n="statusNoIncidents">No incidents</div>
             </div>
             <div class="fall-icon-badge" id="relFallIcon">OK</div>
           </div>
@@ -701,8 +717,8 @@
           <div class="m-chat-title-group">
             <span class="m-chat-bot-icon"><i data-lucide="shield-check" data-size="20"></i></span>
             <div>
-              <h3>Caregiver AI Assistant</h3>
-              <p>Ask health questions or check alert status</p>
+              <h3 data-i18n="chatRelativeTitle">Caregiver AI Assistant</h3>
+              <p data-i18n="chatRelativeSubtitle">Ask health questions or check alert status</p>
             </div>
           </div>
           <div class="m-chat-controls">
@@ -725,7 +741,7 @@
             <span class="mic-icon"><i data-lucide="mic" data-size="16"></i></span>
             <span class="mic-text" id="txtMicRel" data-i18n="btnSpeak">Speak</span>
           </button>
-          <input type="text" id="inputRelativeChat" placeholder="Ask caregiver question..." onkeypress="handleRelativeChatEnter(event)" />
+          <input type="text" id="inputRelativeChat" placeholder="Ask caregiver question..." data-i18n-placeholder="phAskRelative" onkeypress="handleRelativeChatEnter(event)" />
           <button class="chat-send-btn" onclick="sendRelativeChatMessage()" data-i18n="btnSend">Send</button>
         </div>
         <div class="voice-status-feedback" id="voiceFeedbackRel"></div>
@@ -736,20 +752,20 @@
     <div id="viewHospitals" class="module-view hidden">
       <div class="hospitals-hero-banner">
         <div class="hosp-banner-left">
-          <h2><i data-lucide="building-2" data-size="20"></i> <span>Nearby Maternity Hospitals</span></h2>
+          <h2><i data-lucide="building-2" data-size="20"></i> <span data-i18n="hospTitle">Nearby Maternity Hospitals</span></h2>
           <p class="hosp-subtitle">
             <i data-lucide="map-pin" data-size="14"></i> Sri Shakthi College of Engg &amp; Tech, L&amp;T Bypass, Coimbatore
           </p>
         </div>
         <div class="hosp-banner-right">
-          <a href="tel:108" class="emergency-call-pill"><i data-lucide="siren" data-size="16"></i> <span>Call 108 Ambulance</span></a>
+          <a href="tel:108" class="emergency-call-pill"><i data-lucide="siren" data-size="16"></i> <span data-i18n="btnCall108Short">Call 108 Ambulance</span></a>
         </div>
       </div>
 
       <div class="hospitals-layout-grid">
         <div class="hospitals-map-card">
           <div class="map-card-header">
-            <div class="map-title"><i data-lucide="map-pin" data-size="15"></i> Live Area Map</div>
+            <div class="map-title"><i data-lucide="map-pin" data-size="15"></i> <span data-i18n="hospLiveMap">Live Area Map</span></div>
             <span class="map-tag">L&amp;T Bypass, Coimbatore</span>
           </div>
           <div id="hospitalsMap" class="leaflet-map-frame"></div>
@@ -757,7 +773,7 @@
 
         <div class="hospitals-list-panel">
           <div class="hosp-list-header">
-            <h3>Verified Medical Centers</h3>
+            <h3 data-i18n="hospVerifiedCenters">Verified Medical Centers</h3>
           </div>
           <div class="hosp-cards-stream" id="hospitalsCardsStream">
             <div class="hosp-card">
@@ -768,7 +784,7 @@
               <p class="hosp-addr">No. 9, L&amp;T Bypass, Irugur, Coimbatore - 641103 (Multi-Speciality &amp; Gynecology)</p>
               <div class="hosp-card-actions">
                 <a href="tel:+914222320789" class="hosp-btn call"><i data-lucide="phone" data-size="13"></i> Call +91 422 232 0789</a>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=Pukra+Hospital+Irugur+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> Route</a>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=Pukra+Hospital+Irugur+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> <span data-i18n="btnRoute">Route</span></a>
               </div>
             </div>
 
@@ -780,7 +796,7 @@
               <p class="hosp-addr">No. 1/520, L&amp;T Bypass Road, Neelambur, Coimbatore - 641062 (24/7 Emergency)</p>
               <div class="hosp-card-actions">
                 <a href="tel:+914222227000" class="hosp-btn call"><i data-lucide="phone" data-size="13"></i> Call +91 422 222 7000</a>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=Royal+Care+Super+Speciality+Hospital+Neelambur+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> Route</a>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=Royal+Care+Super+Speciality+Hospital+Neelambur+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> <span data-i18n="btnRoute">Route</span></a>
               </div>
             </div>
 
@@ -792,7 +808,7 @@
               <p class="hosp-addr">99 Avinashi Road, Peelamedu, Coimbatore - 641014 (24/7 Maternity &amp; Trauma)</p>
               <div class="hosp-card-actions">
                 <a href="tel:+914224323800" class="hosp-btn call"><i data-lucide="phone" data-size="13"></i> Call +91 422 432 3800</a>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=KMCH+Hospital+Avinashi+Road+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> Route</a>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=KMCH+Hospital+Avinashi+Road+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> <span data-i18n="btnRoute">Route</span></a>
               </div>
             </div>
 
@@ -804,7 +820,7 @@
               <p class="hosp-addr">Avinashi Road, Peelamedu, Coimbatore - 641004 (24/7 OB/GYN &amp; Emergency Care)</p>
               <div class="hosp-card-actions">
                 <a href="tel:+914224345353" class="hosp-btn call"><i data-lucide="phone" data-size="13"></i> Call +91 422 434 5353</a>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=PSG+Hospitals+Peelamedu+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> Route</a>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=PSG+Hospitals+Peelamedu+Coimbatore" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> <span data-i18n="btnRoute">Route</span></a>
               </div>
             </div>
 
@@ -816,7 +832,7 @@
               <p class="hosp-addr">Avinashi Road, Gopalapuram, Coimbatore - 641018 (State Govt Tertiary Hospital)</p>
               <div class="hosp-card-actions">
                 <a href="tel:+914222301393" class="hosp-btn call"><i data-lucide="phone" data-size="13"></i> Call +91 422 230 1393</a>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=Coimbatore+Medical+College+Hospital" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> Route</a>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=Coimbatore+Medical+College+Hospital" target="_blank" class="hosp-btn route"><i data-lucide="navigation" data-size="13"></i> <span data-i18n="btnRoute">Route</span></a>
               </div>
             </div>
           </div>
@@ -855,7 +871,7 @@
             <span class="mic-icon"><i data-lucide="mic" data-size="16"></i></span>
             <span class="mic-label" id="txtMicWorkspace" data-i18n="btnSpeak">Speak</span>
           </button>
-          <input type="text" id="inputWorkspaceChat" placeholder="Ask MomCare AI..." onkeypress="handleWorkspaceChatEnter(event)" />
+          <input type="text" id="inputWorkspaceChat" placeholder="Ask MomCare AI..." data-i18n-placeholder="phAskWorkspace" onkeypress="handleWorkspaceChatEnter(event)" />
           <button class="chat-send-btn large" type="button" onclick="sendWorkspaceChatMessage()" data-i18n="btnSend">Send</button>
         </div>
         <div class="voice-status-feedback" id="voiceFeedbackWorkspace"></div>
@@ -866,27 +882,27 @@
     <div id="viewSettings" class="module-view hidden">
       <div class="settings-page-wrap">
         <div class="settings-section">
-          <h3><i data-lucide="rocket" data-size="16"></i> <span>App Updates</span></h3>
+          <h3><i data-lucide="rocket" data-size="16"></i> <span data-i18n="settingsAppUpdates">App Updates</span></h3>
           <div class="ota-version-row">
-            <span>Installed Version: <strong id="otaCurrentVerLabel">v2.1.0</strong></span>
+            <span><span data-i18n="settingsInstalledVersion">Installed Version:</span> <strong id="otaCurrentVerLabel">v2.1.0</strong></span>
             <span class="ota-mode-badge" id="otaModeBadge">Built-in</span>
           </div>
           <div class="settings-field">
-            <label for="otaManifestUrlInput">Update Manifest URL</label>
+            <label for="otaManifestUrlInput" data-i18n="settingsManifestUrl">Update Manifest URL</label>
             <input type="url" id="otaManifestUrlInput" placeholder="https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json" />
           </div>
           <div class="settings-btn-row">
-            <button type="button" class="settings-btn accent" id="btnCheckOta" onclick="checkForOtaUpdates(true)">Check for Updates</button>
-            <button type="button" class="settings-btn subtle" onclick="resetOtaToBuiltIn()">Reset Built-in</button>
+            <button type="button" class="settings-btn accent" id="btnCheckOta" onclick="checkForOtaUpdates(true)" data-i18n="btnCheckUpdates">Check for Updates</button>
+            <button type="button" class="settings-btn subtle" onclick="resetOtaToBuiltIn()" data-i18n="btnResetBuiltin">Reset Built-in</button>
           </div>
           <p id="otaCheckStatus" class="settings-status"></p>
         </div>
 
         <div class="settings-section">
-          <h3><i data-lucide="sun" data-size="16"></i> <span>Display &amp; Language</span></h3>
+          <h3><i data-lucide="sun" data-size="16"></i> <span data-i18n="settingsDisplayLang">Display &amp; Language</span></h3>
           <div class="settings-row-2">
             <div class="settings-field">
-              <label for="languageSelectSettings">App Language</label>
+              <label for="languageSelectSettings" data-i18n="settingsAppLang">App Language</label>
               <select id="languageSelectSettings" onchange="changeLanguage(this.value)">
                 <option value="en">English</option>
                 <option value="ta">தமிழ் (Tamil)</option>
@@ -897,21 +913,21 @@
               </select>
             </div>
             <div class="settings-field">
-              <label>Theme Mode</label>
-              <button id="themeToggleBtnSettings" type="button" class="settings-btn subtle" style="width: 100%;" onclick="toggleTheme()">Switch Theme</button>
+              <label data-i18n="settingsThemeMode">Theme Mode</label>
+              <button id="themeToggleBtnSettings" type="button" class="settings-btn subtle" style="width: 100%;" onclick="toggleTheme()" data-i18n="btnSwitchTheme">Switch Theme</button>
             </div>
           </div>
         </div>
 
         <div class="settings-section">
-          <h3><i data-lucide="heart-pulse" data-size="16"></i> <span>Patient &amp; Medications</span></h3>
+          <h3><i data-lucide="heart-pulse" data-size="16"></i> <span data-i18n="settingsPatientMeds">Patient &amp; Medications</span></h3>
           <div class="ota-version-row">
-            <span>Patient: <strong id="settingsPatientSummary">-</strong></span>
-            <span>Emergency: <strong id="settingsEmergencySummary">-</strong></span>
+            <span><span data-i18n="settingsPatientLabel">Patient:</span> <strong id="settingsPatientSummary">-</strong></span>
+            <span><span data-i18n="settingsEmergencyLabel">Emergency:</span> <strong id="settingsEmergencySummary">-</strong></span>
           </div>
           <div class="settings-btn-row">
-            <button type="button" class="settings-btn primary" onclick="reopenSetupProfile()">Edit Patient Profile</button>
-            <button type="button" class="settings-btn subtle" onclick="scrollToMedicineSection()">Open Medicine Schedule</button>
+            <button type="button" class="settings-btn primary" onclick="reopenSetupProfile()" data-i18n="btnEditProfile">Edit Patient Profile</button>
+            <button type="button" class="settings-btn subtle" onclick="scrollToMedicineSection()" data-i18n="btnOpenMedSchedule">Open Medicine Schedule</button>
           </div>
         </div>
       </div>
@@ -923,11 +939,11 @@
   <div id="historyModal" class="modal-overlay hidden">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal('historyModal')">&times;</button>
-      <h2 style="color: var(--text-primary); margin-bottom: 14px;">Session Health History</h2>
+      <h2 style="color: var(--text-primary); margin-bottom: 14px;" data-i18n="modalHistoryTitle">Session Health History</h2>
       <div class="history-table-wrapper" style="max-height: 360px; overflow-y: auto;">
         <table id="historyTable" class="history-table" style="width: 100%; text-align: left; color: var(--text-primary);">
           <thead style="background: var(--surface-subtle);">
-            <tr><th style="padding: 8px;">Time</th><th>BPM</th><th>Temp</th><th>G</th><th>Kicks</th></tr>
+            <tr><th style="padding: 8px;" data-i18n="thTime">Time</th><th>BPM</th><th>Temp</th><th>G</th><th>Kicks</th></tr>
           </thead>
           <tbody id="historyTableBody"></tbody>
         </table>
@@ -938,20 +954,20 @@
   <div id="compareModal" class="modal-overlay hidden">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal('compareModal')">&times;</button>
-      <h2 style="color: var(--text-primary); margin-bottom: 14px;">Monthly Comparison Report</h2>
+      <h2 style="color: var(--text-primary); margin-bottom: 14px;" data-i18n="modalCompareTitle">Monthly Comparison Report</h2>
       <div class="compare-grid" style="display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
         <div class="compare-card" style="background: var(--surface-subtle); padding: 12px; border-radius: 8px; flex: 1; min-width: 140px;">
-          <h3 style="color: var(--text-secondary); margin-bottom: 10px; font-size: 0.9rem;">Average Heart Rate</h3>
+          <h3 style="color: var(--text-secondary); margin-bottom: 10px; font-size: 0.9rem;" data-i18n="modalAvgHr">Average Heart Rate</h3>
           <div style="display: flex; justify-content: space-between;">
-            <div style="text-align: center;"><span style="font-size: 20px; color: #f43f6e;">74</span> BPM<br><small style="color: var(--text-secondary);">This Month</small></div>
-            <div style="text-align: center;"><span style="font-size: 20px; color: var(--text-primary);">72</span> BPM<br><small style="color: var(--text-secondary);">Last Month</small></div>
+            <div style="text-align: center;"><span style="font-size: 20px; color: #f43f6e;">74</span> BPM<br><small style="color: var(--text-secondary);" data-i18n="labelThisMonth">This Month</small></div>
+            <div style="text-align: center;"><span style="font-size: 20px; color: var(--text-primary);">72</span> BPM<br><small style="color: var(--text-secondary);" data-i18n="labelLastMonth">Last Month</small></div>
           </div>
         </div>
         <div class="compare-card" style="background: var(--surface-subtle); padding: 12px; border-radius: 8px; flex: 1; min-width: 140px;">
-          <h3 style="color: var(--text-secondary); margin-bottom: 10px; font-size: 0.9rem;">Total Fetal Kicks</h3>
+          <h3 style="color: var(--text-secondary); margin-bottom: 10px; font-size: 0.9rem;" data-i18n="modalTotalKicks">Total Fetal Kicks</h3>
           <div style="display: flex; justify-content: space-between;">
-            <div style="text-align: center;"><span style="font-size: 20px; color: #a78bfa;" id="compKicksThis">142</span><br><small style="color: var(--text-secondary);">This Month</small></div>
-            <div style="text-align: center;"><span style="font-size: 20px; color: var(--text-primary);">120</span><br><small style="color: var(--text-secondary);">Last Month</small></div>
+            <div style="text-align: center;"><span style="font-size: 20px; color: #a78bfa;" id="compKicksThis">142</span><br><small style="color: var(--text-secondary);" data-i18n="labelThisMonth">This Month</small></div>
+            <div style="text-align: center;"><span style="font-size: 20px; color: var(--text-primary);">120</span><br><small style="color: var(--text-secondary);" data-i18n="labelLastMonth">Last Month</small></div>
           </div>
         </div>
       </div>
@@ -967,13 +983,13 @@
       <button class="modal-close" onclick="closeModal('exportReportModal')">&times;</button>
       <div class="report-modal-header">
         <div>
-          <h2>Maternal Clinical Report</h2>
-          <p class="report-modal-sub">Hospital-format telemetry summary with averaged sensor readings</p>
+          <h2 data-i18n="modalReportTitle">Maternal Clinical Report</h2>
+          <p class="report-modal-sub" data-i18n="modalReportSub">Hospital-format telemetry summary with averaged sensor readings</p>
         </div>
         <div class="report-modal-actions">
-          <button type="button" id="btnDownloadPdfReport" class="nav-btn report-action-primary" onclick="downloadHospitalReportPdf()"><i data-lucide="file-down" data-size="14"></i> <span>Save / Share PDF</span></button>
-          <button type="button" class="nav-btn" onclick="sendHospitalReportToTelegram()"><i data-lucide="send" data-size="14"></i> <span>Send Telegram</span></button>
-          <button type="button" class="nav-btn" onclick="copyHospitalReportSummary()"><i data-lucide="copy" data-size="14"></i> <span>Copy</span></button>
+          <button type="button" id="btnDownloadPdfReport" class="nav-btn report-action-primary" onclick="downloadHospitalReportPdf()"><i data-lucide="file-down" data-size="14"></i> <span data-i18n="btnSavePdf">Save / Share PDF</span></button>
+          <button type="button" class="nav-btn" onclick="sendHospitalReportToTelegram()"><i data-lucide="send" data-size="14"></i> <span data-i18n="btnSendTelegram">Send Telegram</span></button>
+          <button type="button" class="nav-btn" onclick="copyHospitalReportSummary()"><i data-lucide="copy" data-size="14"></i> <span data-i18n="btnCopy">Copy</span></button>
         </div>
       </div>
       <p id="reportExportStatus" class="settings-status" style="margin-bottom: 10px;"></p>
@@ -990,7 +1006,7 @@
   <div id="doctorModal" class="modal-overlay hidden">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal('doctorModal')">&times;</button>
-      <h2 style="color: var(--text-primary); margin-bottom: 14px;">Doctor AI Summary</h2>
+      <h2 style="color: var(--text-primary); margin-bottom: 14px;" data-i18n="modalDoctorTitle">Doctor AI Summary</h2>
       <div id="doctorSummaryContent" style="color: var(--text-secondary); line-height: 1.6; font-size: 14px;">
         <p>Loading AI Summary...</p>
       </div>
@@ -1001,12 +1017,12 @@
   <div id="bleDeviceModal" class="modal-overlay hidden">
     <div class="modal-content ble-modal-content">
       <button type="button" class="modal-close" onclick="closeBleDeviceModal()">&times;</button>
-      <h2 style="color: var(--text-primary); margin-bottom: 6px;">Connect MomCare BLE</h2>
-      <p id="bleScanStatusText" style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 14px;">Scanning for nearby ESP32-C3 devices...</p>
+      <h2 style="color: var(--text-primary); margin-bottom: 6px;" data-i18n="modalBleTitle">Connect MomCare BLE</h2>
+      <p id="bleScanStatusText" style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 14px;" data-i18n="bleScanningText">Scanning for nearby ESP32-C3 devices...</p>
       <div id="bleDeviceList" class="ble-device-list"></div>
       <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
-        <button type="button" id="btnBleRescan" class="nav-btn" onclick="startNativeBleScan()" style="flex: 1; min-height: 40px; margin-left: 0;">Rescan</button>
-        <button type="button" class="nav-btn" onclick="closeBleDeviceModal()" style="flex: 1; min-height: 40px; margin-left: 0;">Cancel</button>
+        <button type="button" id="btnBleRescan" class="nav-btn" onclick="startNativeBleScan()" style="flex: 1; min-height: 40px; margin-left: 0;" data-i18n="btnRescan">Rescan</button>
+        <button type="button" class="nav-btn" onclick="closeBleDeviceModal()" style="flex: 1; min-height: 40px; margin-left: 0;" data-i18n="btnCancel">Cancel</button>
       </div>
     </div>
   </div>
@@ -1018,14 +1034,14 @@
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
         <span class="ota-modal-badge"><i data-lucide="rocket" data-size="22"></i></span>
         <div>
-          <h2 id="otaModalTitle" style="color: var(--text-primary); font-size: 1.1rem; margin:0;">New Update Available</h2>
+          <h2 id="otaModalTitle" style="color: var(--text-primary); font-size: 1.1rem; margin:0;" data-i18n="otaModalTitle">New Update Available</h2>
           <p id="otaModalVersionSub" style="color: var(--accent-cyan); font-size: 0.78rem; margin:2px 0 0; font-family: var(--font-mono);"></p>
         </div>
       </div>
-      <p id="otaModalNotes" style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.45; margin-bottom: 16px;">A newer version is ready to install right inside the app.</p>
+      <p id="otaModalNotes" style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.45; margin-bottom: 16px;" data-i18n="otaModalNotes">A newer version is ready to install right inside the app.</p>
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <button type="button" id="btnOtaModalUpdateNow" class="settings-btn accent" onclick="applyAvailableOtaUpdate()">Update Now</button>
-        <button type="button" class="settings-btn subtle" onclick="dismissOtaNotifyModal()">Later</button>
+        <button type="button" id="btnOtaModalUpdateNow" class="settings-btn accent" onclick="applyAvailableOtaUpdate()" data-i18n="btnUpdateNow">Update Now</button>
+        <button type="button" class="settings-btn subtle" onclick="dismissOtaNotifyModal()" data-i18n="btnLater">Later</button>
       </div>
     </div>
   </div>

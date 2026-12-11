@@ -105,8 +105,8 @@ function setConnected(state, customText) {
 }
 
 // ── APP VERSION, DIRECT API CONFIG & CORS-FREE HTTP ─────────────────────────
-const APP_BUILTIN_VERSION = '2.1.3';
-const APP_BUILTIN_VERSION_CODE = 6;
+const APP_BUILTIN_VERSION = '2.2.0';
+const APP_BUILTIN_VERSION_CODE = 7;
 const MOMCARE_DEFAULTS = window.MOMCARE_DEFAULTS || {};
 const DEFAULT_OTA_MANIFEST_URL = MOMCARE_DEFAULTS.otaManifestUrl || 'https://raw.githubusercontent.com/void3001/mom_care_mobile/main/updates/version.json';
 
@@ -347,11 +347,12 @@ async function callDirectChatbotApi({ message, language, history }) {
 
 function refreshStandbyStatusLabel() {
   if (isBleConnected) return;
+  const dict = (typeof i18n !== 'undefined' && (i18n[currentLanguage] || i18n.en)) || {};
   const aiOk = !!getAiConfig().apiKey;
   if (aiOk || momcareBackendUrl) {
-    setConnected('connected', 'Ready');
+    setConnected('connected', dict.statusReady || 'Ready');
   } else {
-    setConnected('connecting', 'Standby');
+    setConnected('connecting', dict.statusStandby || 'Standby');
   }
 }
 
@@ -2583,9 +2584,11 @@ let appEmergencyName = localStorage.getItem('momcare_emergency_name') || '';
 let appEmergencyPhone = localStorage.getItem('momcare_emergency_phone') || '';
 
 function applyProfileToUI() {
+  const headerPatient = document.getElementById('headerPatientName');
+  const dict = (typeof i18n !== 'undefined' && (i18n[currentLanguage] || i18n.en)) || {};
+  const patPrefix = dict.headerPatientPrefix || 'Patient';
+  if (headerPatient) headerPatient.innerText = `${patPrefix}: ${appMotherName || '-'}`;
   if (appMotherName) {
-    const headerPatient = document.getElementById('headerPatientName');
-    if (headerPatient) headerPatient.innerText = `Patient: ${appMotherName}`;
     const greetEl = document.getElementById('motherGreetingName');
     if (greetEl) greetEl.textContent = appMotherName;
   }
@@ -2678,6 +2681,13 @@ window.finishLogin = function() {
 
   const overlay = document.getElementById('loginOverlay');
   if (overlay) overlay.classList.add('hidden');
+  const mainEl = document.querySelector('.dashboard-main');
+  if (mainEl) {
+    mainEl.classList.remove('dashboard-entering');
+    void mainEl.offsetWidth;
+    mainEl.classList.add('dashboard-entering');
+    setTimeout(() => mainEl.classList.remove('dashboard-entering'), 900);
+  }
 };
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -3145,6 +3155,861 @@ const i18n = {
   }
 };
 
+const i18nExtra = {
+  en: {
+    navSettings: "Settings",
+    btnListening: "Listening...",
+    otaBannerTitle: "Update Available",
+    otaBannerDesc: "A newer version is ready to install without reinstalling the app.",
+    otaModalTitle: "New Update Available",
+    otaModalNotes: "A newer version is ready to install right inside the app.",
+    btnUpdateNow: "Update Now",
+    btnLater: "Later",
+    sosTitle: "EMERGENCY SOS TRIGGERED",
+    sosSubtitle: "3 Push Button Presses Detected",
+    sosEmergencyMobile: "EMERGENCY MOBILE:",
+    sosActionDesc: "Direct emergency calling sequence initiated & Telegram alert dispatched.",
+    sosCallNow: "Call Emergency Now",
+    btnAcknowledge: "Acknowledge",
+    fallTitle: "FALL DETECTED",
+    fallThresholdDesc: "Impact force exceeded safe threshold.",
+    fallAlertDispatched: "Alert dispatched to caregiver & Telegram",
+    btnAcknowledgeAlert: "Acknowledge Alert",
+    loginTitle: "MomCare Setup",
+    loginStep1Sub: "Step 1: Patient Details",
+    loginStep2Sub: "Step 2: Emergency Contact",
+    labelMotherName: "Mother's Name",
+    labelMotherPhone: "Mother's Phone Number",
+    labelContactName: "Contact Name",
+    labelContactPhone: "Contact Phone",
+    phMotherName: "e.g. Ananya",
+    phContactName: "e.g. Karthik",
+    btnNext: "Next",
+    btnStartMonitoring: "Start Monitoring",
+    headerSubtitle: "Passive Maternal Surveillance — BLE / WiFi",
+    headerPatientPrefix: "Patient",
+    statusReady: "Ready",
+    statusStandby: "Standby",
+    badgeLive: "LIVE",
+    btnHistory: "History",
+    btnCompare: "Compare",
+    btnReport: "Report",
+    bleStandbyTitle: "Bluetooth Standby",
+    bleStandbyDesc: "Connect MomCare ESP32 to stream live ECG, BPM, kicks & temperature.",
+    btnConnectEsp32: "Connect ESP32",
+    kpiHeartRate: "Heart Rate",
+    kpiTemperature: "Temperature",
+    kpiFetalKicks: "Fetal Kicks",
+    kpiMotion: "Motion (G)",
+    kpiPiezo: "Piezo Impact",
+    kpiFallStatus: "Fall Status",
+    unitToday: "today",
+    unitRaw: "raw",
+    btnReset: "Reset",
+    statusNoIncidents: "No incidents",
+    chartEcgTitle: "ECG Waveform — AD8232",
+    chartBpmTitle: "Heart Rate Trend",
+    chartTempTitle: "Temperature Trend — LM35D",
+    chartMotionTitle: "Motion Activity — MPU6050",
+    chartKickTitle: "Fetal Kick Log — Piezo",
+    alertLogTitle: "Alert Log",
+    btnClear: "Clear",
+    alertLogEmpty: "No alerts yet. System monitoring...",
+    aiInsightsTitle: "Edge AI Insights & Predictions",
+    aiDisclaimer: "For early warning & monitoring. Consult a doctor.",
+    labelMedsTaken: "Meds Taken",
+    btnAiSummary: "AI Summary",
+    aiFetalTitle: "Fetal Movement Analysis",
+    aiPersonalBaseline: "Personal Baseline:",
+    aiTodaysTrend: "Today's Trend:",
+    aiStatusMonitoring: "MONITORING",
+    aiTrendTitle: "Pregnancy Health Trends",
+    aiStatusGathering: "GATHERING DATA",
+    aiCollectingBaseline: "Collecting baseline data...",
+    aiNutritionTitle: "AI Personalized Nutrition",
+    medSectionTitle: "Medicine & Reminders",
+    medSectionSub: "Schedule daily reminders & automated notifications",
+    medFormTitle: "Prescription Form",
+    medDoctorLabel: "Prescribing Doctor",
+    medNameLabel: "Medicine Name",
+    medDosageLabel: "Dosage / Instructions",
+    medTimeLabel: "Reminder Time (Daily)",
+    medPrescribeBtn: "Prescribe & Enable Telegram Reminder",
+    medScheduleTitle: "Prescribed Schedule",
+    medEmptyState: "No medicines prescribed yet. Add a medicine and reminder time.",
+    phAskMother: "Ask health question...",
+    phAskRelative: "Ask caregiver question...",
+    phAskWorkspace: "Ask MomCare AI...",
+    chatWelcomeMother: "Hello! I am your personal MOMCARE health assistant. Ask or speak to me in English, தமிழ், हिन्दी, తెలుగు, മലയാളം, or ಕನ್ನಡ!",
+    chatWelcomeRelative: "Hello! I am MOMCARE Caregiver Assistant. Ask me about the mother's vitals, fall status, location, or hospital information in your preferred language.",
+    chatWelcomeWorkspace: "Welcome to MOMCARE 360 AI Assistant. Ask or speak your questions in English, தமிழ், हिन्दी, తెలుగు, മലയാളം, or ಕನ್ನಡ.",
+    emergMonitoringBadge: "EMERGENCY MONITORING",
+    statusNoActiveEmergency: "No active emergency",
+    activeEmergencyDetected: "ACTIVE EMERGENCY DETECTED",
+    relEventTypeLabel: "Event Type",
+    relEventTimeLabel: "Event Time",
+    relLocationLabel: "Location",
+    relOpenMapRoute: "Open Map Route",
+    relNotifyLabel: "Caregiver Notification",
+    tagLiveSynced: "Live Synced",
+    chatRelativeTitle: "Caregiver AI Assistant",
+    chatRelativeSubtitle: "Ask health questions or check alert status",
+    hospTitle: "Nearby Maternity Hospitals",
+    btnCall108Short: "Call 108 Ambulance",
+    hospLiveMap: "Live Area Map",
+    hospVerifiedCenters: "Verified Medical Centers",
+    btnRoute: "Route",
+    settingsAppUpdates: "App Updates",
+    settingsInstalledVersion: "Installed Version:",
+    settingsManifestUrl: "Update Manifest URL",
+    btnCheckUpdates: "Check for Updates",
+    btnResetBuiltin: "Reset Built-in",
+    settingsDisplayLang: "Display & Language",
+    settingsAppLang: "App Language",
+    settingsThemeMode: "Theme Mode",
+    btnSwitchTheme: "Switch Theme",
+    themeDark: "Dark",
+    themeBright: "Bright",
+    settingsPatientMeds: "Patient & Medications",
+    settingsPatientLabel: "Patient:",
+    settingsEmergencyLabel: "Emergency:",
+    btnEditProfile: "Edit Patient Profile",
+    btnOpenMedSchedule: "Open Medicine Schedule",
+    modalHistoryTitle: "Session Health History",
+    thTime: "Time",
+    modalCompareTitle: "Monthly Comparison Report",
+    modalAvgHr: "Average Heart Rate",
+    modalTotalKicks: "Total Fetal Kicks",
+    labelThisMonth: "This Month",
+    labelLastMonth: "Last Month",
+    modalReportTitle: "Maternal Clinical Report",
+    modalReportSub: "Hospital-format telemetry summary with averaged sensor readings",
+    btnSavePdf: "Save / Share PDF",
+    btnSendTelegram: "Send Telegram",
+    btnCopy: "Copy",
+    modalDoctorTitle: "Doctor AI Summary",
+    modalBleTitle: "Connect MomCare BLE",
+    bleScanningText: "Scanning for nearby ESP32-C3 devices...",
+    btnRescan: "Rescan",
+    btnCancel: "Cancel",
+    activeLive20Hz: "Active (Live 20Hz)",
+    standbyWaiting: "Standby (Waiting)",
+    activeTelemetryStream: "Active Telemetry Stream",
+    waitingForSensorStream: "Waiting for Sensor Stream"
+  },
+  ta: {
+    navSettings: "அமைப்புகள்",
+    btnListening: "கேட்கிறது...",
+    otaBannerTitle: "புதிய புதுப்பிப்பு உள்ளது",
+    otaBannerDesc: "பயன்பாட்டை மீண்டும் நிறுவாமல் புதிய பதிப்பை நிறுவலாம்.",
+    otaModalTitle: "புதிய புதுப்பிப்பு கிடைக்கிறது",
+    otaModalNotes: "பயன்பாட்டின் உள்ளேயே புதிய பதிப்பை உடனே நிறுவலாம்.",
+    btnUpdateNow: "இப்போது புதுப்பிக்கவும்",
+    btnLater: "பிறகு",
+    sosTitle: "அவசர SOS செயல்படுத்தப்பட்டது",
+    sosSubtitle: "3 முறை பொத்தான் அழுத்தப்பட்டது",
+    sosEmergencyMobile: "அவசர எண்:",
+    sosActionDesc: "நேரடி அவசர அழைப்பு மற்றும் டெலிகிராம் எச்சரிக்கை அனுப்பப்பட்டது.",
+    sosCallNow: "இப்போது அவசர அழைப்பு",
+    btnAcknowledge: "ஏற்றுக்கொள்",
+    fallTitle: "வீழ்ச்சி கண்டறியப்பட்டது",
+    fallThresholdDesc: "பாதுகாப்பு அளவை விட அதிர்வு அதிகமாக உள்ளது.",
+    fallAlertDispatched: "பராமரிப்பாளர் & டெலிகிராமுக்கு எச்சரிக்கை அனுப்பப்பட்டது",
+    btnAcknowledgeAlert: "எச்சரிக்கையை ஏற்றுக்கொள்",
+    loginTitle: "MomCare அமைப்பு",
+    loginStep1Sub: "படி 1: தாயின் விவரங்கள்",
+    loginStep2Sub: "படி 2: அவசர தொடர்பு",
+    labelMotherName: "தாயின் பெயர்",
+    labelMotherPhone: "தாயின் தொலைபேசி எண்",
+    labelContactName: "தொடர்பு பெயர்",
+    labelContactPhone: "தொடர்பு தொலைபேசி",
+    phMotherName: "எ.கா. அனன்யா",
+    phContactName: "எ.கா. கார்த்திக்",
+    btnNext: "அடுத்து",
+    btnStartMonitoring: "கண்காணிப்பைத் தொடங்கு",
+    headerSubtitle: "தாய் மற்றும் சிசு கண்காணிப்பு — BLE / WiFi",
+    headerPatientPrefix: "நோயாளி",
+    statusReady: "தயார்",
+    statusStandby: "காத்திருப்பு",
+    badgeLive: "நேரலை",
+    btnHistory: "வரலாறு",
+    btnCompare: "ஒப்பீடு",
+    btnReport: "அறிக்கை",
+    bleStandbyTitle: "புளூடூத் காத்திருப்பு",
+    bleStandbyDesc: "நேரலை ECG, இதய துடிப்பு, அசைவு & வெப்பநிலைக்கு ESP32 ஐ இணைக்கவும்.",
+    btnConnectEsp32: "ESP32 இணை",
+    kpiHeartRate: "இதய துடிப்பு",
+    kpiTemperature: "வெப்பநிலை",
+    kpiFetalKicks: "சிசு உதைகள்",
+    kpiMotion: "இயக்கம் (G)",
+    kpiPiezo: "பீசோ அதிர்வு",
+    kpiFallStatus: "வீழ்ச்சி நிலை",
+    unitToday: "இன்று",
+    unitRaw: "அளவு",
+    btnReset: "மீட்டமை",
+    statusNoIncidents: "சம்பவங்கள் இல்லை",
+    chartEcgTitle: "ECG அலை — AD8232",
+    chartBpmTitle: "இதய துடிப்பு போக்கு",
+    chartTempTitle: "வெப்பநிலை போக்கு — LM35D",
+    chartMotionTitle: "இயக்க செயல்பாடு — MPU6050",
+    chartKickTitle: "சிசு உதை பதிவு — பீசோ",
+    alertLogTitle: "எச்சரிக்கை பதிவு",
+    btnClear: "அழி",
+    alertLogEmpty: "எச்சரிக்கைகள் இல்லை. கண்காணிக்கிறது...",
+    aiInsightsTitle: "AI நுண்ணறிவு & கணிப்புகள்",
+    aiDisclaimer: "முன்னெச்சரிக்கை மற்றும் கண்காணிப்புக்கு. மருத்துவரை அணுகவும்.",
+    labelMedsTaken: "மருந்து எடுத்தது",
+    btnAiSummary: "AI சுருக்கம்",
+    aiFetalTitle: "சிசு இயக்க பகுப்பாய்வு",
+    aiPersonalBaseline: "தனிப்பட்ட அடிப்படை:",
+    aiTodaysTrend: "இன்றைய போக்கு:",
+    aiStatusMonitoring: "கண்காணிக்கிறது",
+    aiTrendTitle: "கர்ப்பகால ஆரோக்கிய போக்குகள்",
+    aiStatusGathering: "தரவு சேகரிக்கிறது",
+    aiCollectingBaseline: "அடிப்படை தரவு சேகரிக்கப்படுகிறது...",
+    aiNutritionTitle: "AI தனிப்பட்ட ஊட்டச்சத்து",
+    medSectionTitle: "மருந்து & நினைவூட்டல்கள்",
+    medSectionSub: "தினசரி நினைவூட்டல்கள் மற்றும் தானியங்கி எச்சரிக்கைகள்",
+    medFormTitle: "மருந்துச்சீட்டு படிவம்",
+    medDoctorLabel: "பரிந்துரைத்த மருத்துவர்",
+    medNameLabel: "மருந்தின் பெயர்",
+    medDosageLabel: "அளவு / வழிமுறைகள்",
+    medTimeLabel: "நினைவூட்டல் நேரம் (தினமும்)",
+    medPrescribeBtn: "சேமி & டெலிகிராம் நினைவூட்டல் இயக்கு",
+    medScheduleTitle: "திட்டமிட்ட மருந்துகள்",
+    medEmptyState: "இன்னும் மருந்துகள் சேர்க்கப்படவில்லை.",
+    phAskMother: "உங்கள் ஆரோக்கிய கேள்வியை கேளுங்கள்...",
+    phAskRelative: "பராமரிப்பாளர் கேள்வியை கேளுங்கள்...",
+    phAskWorkspace: "MomCare AI-இடம் கேளுங்கள்...",
+    chatWelcomeMother: "வணக்கம்! நான் உங்கள் தனிப்பட்ட MOMCARE ஆரோக்கிய உதவியாளர். தமிழ், English, हिन्दी, తెలుగు, മലയാളം அல்லது ಕನ್ನಡ மொழியில் கேட்கலாம் அல்லது பேசலாம்!",
+    chatWelcomeRelative: "வணக்கம்! நான் MOMCARE பராமரிப்பாளர் உதவியாளர். தாயின் உடல்நிலை, வீழ்ச்சி நிலை, இருப்பிடம் அல்லது மருத்துவமனை விவரங்களை கேட்கலாம்.",
+    chatWelcomeWorkspace: "MOMCARE 360 AI உதவியாளருக்கு வரவேற்கிறோம். தமிழ், English, हिन्दी, తెలుగు, മലയാളം அல்லது ಕನ್ನಡ மொழியில் கேளுங்கள்.",
+    emergMonitoringBadge: "அவசர கண்காணிப்பு",
+    statusNoActiveEmergency: "செயலில் அவசரநிலை இல்லை",
+    activeEmergencyDetected: "அவசரநிலை கண்டறியப்பட்டது",
+    relEventTypeLabel: "நிகழ்வு வகை",
+    relEventTimeLabel: "நிகழ்வு நேரம்",
+    relLocationLabel: "இருப்பிடம்",
+    relOpenMapRoute: "வரைபட வழி திற",
+    relNotifyLabel: "பராமரிப்பாளர் அறிவிப்பு",
+    tagLiveSynced: "நேரலை இணைப்பு",
+    chatRelativeTitle: "பராமரிப்பாளர் AI உதவியாளர்",
+    chatRelativeSubtitle: "ஆரோக்கிய கேள்விகள் அல்லது எச்சரிக்கை நிலையை கேளுங்கள்",
+    hospTitle: "அருகிலுள்ள மகப்பேறு மருத்துவமனைகள்",
+    btnCall108Short: "108 ஆம்புலன்ஸ் அழை",
+    hospLiveMap: "நேரலை பகுதி வரைபடம்",
+    hospVerifiedCenters: "சரிபார்க்கப்பட்ட மருத்துவ மையங்கள்",
+    btnRoute: "வழி",
+    settingsAppUpdates: "பயன்பாட்டு புதுப்பிப்புகள்",
+    settingsInstalledVersion: "நிறுவப்பட்ட பதிப்பு:",
+    settingsManifestUrl: "புதுப்பிப்பு Manifest URL",
+    btnCheckUpdates: "புதுப்பிப்புகளை சரிபார்",
+    btnResetBuiltin: "இயல்புநிலைக்கு மீட்டமை",
+    settingsDisplayLang: "காட்சி & மொழி",
+    settingsAppLang: "பயன்பாட்டு மொழி",
+    settingsThemeMode: "தீம் முறை",
+    btnSwitchTheme: "தீம் மாற்று",
+    themeDark: "இருண்ட",
+    themeBright: "பிரகாசம்",
+    settingsPatientMeds: "நோயாளி & மருந்துகள்",
+    settingsPatientLabel: "நோயாளி:",
+    settingsEmergencyLabel: "அவசர எண்:",
+    btnEditProfile: "சுயவிவரத்தைத் திருத்து",
+    btnOpenMedSchedule: "மருந்து அட்டவணையைத் திற",
+    modalHistoryTitle: "ஆரோக்கிய வரலாறு",
+    thTime: "நேரம்",
+    modalCompareTitle: "மாதாந்திர ஒப்பீட்டு அறிக்கை",
+    modalAvgHr: "சராசரி இதய துடிப்பு",
+    modalTotalKicks: "மொத்த சிசு உதைகள்",
+    labelThisMonth: "இந்த மாதம்",
+    labelLastMonth: "கடந்த மாதம்",
+    modalReportTitle: "மகப்பேறு மருத்துவ அறிக்கை",
+    modalReportSub: "மருத்துவமனை வடிவ சென்சார் சராசரி சுருக்கம்",
+    btnSavePdf: "PDF சேமி / பகிர்",
+    btnSendTelegram: "டெலிகிராம் அனுப்பு",
+    btnCopy: "நகலெடு",
+    modalDoctorTitle: "மருத்துவர் AI சுருக்கம்",
+    modalBleTitle: "MomCare BLE இணைப்பு",
+    bleScanningText: "அருகிலுள்ள ESP32-C3 சாதனங்களை தேடுகிறது...",
+    btnRescan: "மீண்டும் தேடு",
+    btnCancel: "ரத்துசெய்",
+    activeLive20Hz: "செயலில் (நேரலை 20Hz)",
+    standbyWaiting: "காத்திருப்பு",
+    activeTelemetryStream: "நேரலை சென்சார் இணைப்பு",
+    waitingForSensorStream: "சென்சார் தரவுக்காக காத்திருக்கிறது"
+  },
+  hi: {
+    navSettings: "सेटिंग्स",
+    btnListening: "सुन रहा है...",
+    otaBannerTitle: "नया अपडेट उपलब्ध है",
+    otaBannerDesc: "ऐप को दोबारा इंस्टॉल किए बिना नया संस्करण इंस्टॉल करें।",
+    otaModalTitle: "नया अपडेट उपलब्ध",
+    otaModalNotes: "ऐप के अंदर ही नया संस्करण इंस्टॉल करने के लिए तैयार है।",
+    btnUpdateNow: "अभी अपडेट करें",
+    btnLater: "बाद में",
+    sosTitle: "आपातकालीन SOS सक्रिय",
+    sosSubtitle: "3 बार पुश बटन दबाया गया",
+    sosEmergencyMobile: "आपातकालीन मोबाइल:",
+    sosActionDesc: "सीधी आपातकालीन कॉल और टेलीग्राम अलर्ट भेज दिया गया है।",
+    sosCallNow: "अभी आपातकालीन कॉल करें",
+    btnAcknowledge: "स्वीकार करें",
+    fallTitle: "गिरने का अलर्ट",
+    fallThresholdDesc: "प्रभाव बल सुरक्षित सीमा से अधिक है।",
+    fallAlertDispatched: "देखभालकर्ता और टेलीग्राम को अलर्ट भेजा गया",
+    btnAcknowledgeAlert: "अलर्ट स्वीकार करें",
+    loginTitle: "MomCare सेटअप",
+    loginStep1Sub: "चरण 1: रोगी विवरण",
+    loginStep2Sub: "चरण 2: आपातकालीन संपर्क",
+    labelMotherName: "माँ का नाम",
+    labelMotherPhone: "माँ का फ़ोन नंबर",
+    labelContactName: "संपर्क का नाम",
+    labelContactPhone: "संपर्क फ़ोन नंबर",
+    phMotherName: "जैसे अनन्या",
+    phContactName: "जैसे कार्तिक",
+    btnNext: "आगे",
+    btnStartMonitoring: "निगरानी शुरू करें",
+    headerSubtitle: "मातृ एवं शिशु स्वास्थ्य निगरानी — BLE / WiFi",
+    headerPatientPrefix: "रोगी",
+    statusReady: "तैयार",
+    statusStandby: "प्रतीक्षा में",
+    badgeLive: "लाइव",
+    btnHistory: "इतिहास",
+    btnCompare: "तुलना",
+    btnReport: "रिपोर्ट",
+    bleStandbyTitle: "ब्लूटूथ स्टैंडबाय",
+    bleStandbyDesc: "लाइव ECG, हृदय गति, किक और तापमान के लिए ESP32 कनेक्ट करें।",
+    btnConnectEsp32: "ESP32 कनेक्ट करें",
+    kpiHeartRate: "हृदय गति",
+    kpiTemperature: "तापमान",
+    kpiFetalKicks: "भ्रूण की हलचल",
+    kpiMotion: "गति (G)",
+    kpiPiezo: "पीज़ो प्रभाव",
+    kpiFallStatus: "गिरने की स्थिति",
+    unitToday: "आज",
+    unitRaw: "रॉ",
+    btnReset: "रीसेट",
+    statusNoIncidents: "कोई घटना नहीं",
+    chartEcgTitle: "ECG वेवफॉर्म — AD8232",
+    chartBpmTitle: "हृदय गति ट्रेंड",
+    chartTempTitle: "तापमान ट्रेंड — LM35D",
+    chartMotionTitle: "गति गतिविधि — MPU6050",
+    chartKickTitle: "भ्रूण किक लॉग — पीज़ो",
+    alertLogTitle: "अलर्ट लॉग",
+    btnClear: "साफ़ करें",
+    alertLogEmpty: "अभी कोई अलर्ट नहीं। सिस्टम निगरानी कर रहा है...",
+    aiInsightsTitle: "एज AI अंतर्दृष्टि और भविष्यवाणी",
+    aiDisclaimer: "प्रारंभिक चेतावनी और निगरानी के लिए। डॉक्टर से सलाह लें।",
+    labelMedsTaken: "दवा ली गई",
+    btnAiSummary: "AI सारांश",
+    aiFetalTitle: "भ्रूण गति विश्लेषण",
+    aiPersonalBaseline: "व्यक्तिगत आधार:",
+    aiTodaysTrend: "आज का रुझान:",
+    aiStatusMonitoring: "निगरानी जारी",
+    aiTrendTitle: "गर्भावस्था स्वास्थ्य रुझान",
+    aiStatusGathering: "डेटा एकत्रित हो रहा है",
+    aiCollectingBaseline: "बेसलाइन डेटा एकत्रित किया जा रहा है...",
+    aiNutritionTitle: "AI व्यक्तिगत पोषण",
+    medSectionTitle: "दवा और अनुस्मारक",
+    medSectionSub: "दैनिक अनुस्मारक और स्वचालित सूचनाएं शेड्यूल करें",
+    medFormTitle: "प्रिस्क्रिप्शन फॉर्म",
+    medDoctorLabel: "डॉक्टर का नाम",
+    medNameLabel: "दवा का नाम",
+    medDosageLabel: "खुराक / निर्देश",
+    medTimeLabel: "रिमाइंडर समय (दैनिक)",
+    medPrescribeBtn: "सहेजें और टेलीग्राम रिमाइंडर चालू करें",
+    medScheduleTitle: "निर्धारित अनुसूची",
+    medEmptyState: "अभी तक कोई दवा नहीं जोड़ी गई है।",
+    phAskMother: "स्वास्थ्य प्रश्न पूछें...",
+    phAskRelative: "देखभाल प्रश्न पूछें...",
+    phAskWorkspace: "MomCare AI से पूछें...",
+    chatWelcomeMother: "नमस्ते! मैं आपकी व्यक्तिगत MOMCARE स्वास्थ्य सहायक हूँ। हिन्दी, English, தமிழ், తెలుగు, മലയാളം या ಕನ್ನಡ में पूछें या बोलें!",
+    chatWelcomeRelative: "नमस्ते! मैं MOMCARE देखभालकर्ता सहायक हूँ। अपनी पसंदीदा भाषा में माँ के स्वास्थ्य, अलर्ट, स्थान या अस्पताल के बारे में पूछें।",
+    chatWelcomeWorkspace: "MOMCARE 360 AI सहायक में आपका स्वागत है। हिन्दी, English, தமிழ், తెలుగు, മലയാളം या ಕನ್ನಡ में पूछें या बोलें।",
+    emergMonitoringBadge: "आपातकालीन निगरानी",
+    statusNoActiveEmergency: "कोई सक्रिय आपातकाल नहीं",
+    activeEmergencyDetected: "सक्रिय आपातकाल पाया गया",
+    relEventTypeLabel: "घटना का प्रकार",
+    relEventTimeLabel: "घटना का समय",
+    relLocationLabel: "स्थान",
+    relOpenMapRoute: "मैप मार्ग खोलें",
+    relNotifyLabel: "देखभालकर्ता सूचना",
+    tagLiveSynced: "लाइव सिंक",
+    chatRelativeTitle: "देखभालकर्ता AI सहायक",
+    chatRelativeSubtitle: "स्वास्थ्य प्रश्न पूछें या अलर्ट स्थिति जांचें",
+    hospTitle: "नजदीकी प्रसूति अस्पताल",
+    btnCall108Short: "108 एम्बुलेंस कॉल करें",
+    hospLiveMap: "लाइव क्षेत्र मानचित्र",
+    hospVerifiedCenters: "सत्यापित चिकित्सा केंद्र",
+    btnRoute: "रास्ता",
+    settingsAppUpdates: "ऐप अपडेट",
+    settingsInstalledVersion: "इंस्टॉल किया गया संस्करण:",
+    settingsManifestUrl: "अपडेट मैनिफेस्ट URL",
+    btnCheckUpdates: "अपडेट जांचें",
+    btnResetBuiltin: "डिफ़ॉल्ट रीसेट करें",
+    settingsDisplayLang: "डिस्प्ले और भाषा",
+    settingsAppLang: "ऐप की भाषा",
+    settingsThemeMode: "थीम मोड",
+    btnSwitchTheme: "थीम बदलें",
+    themeDark: "डार्क",
+    themeBright: "ब्राइट",
+    settingsPatientMeds: "रोगी और दवाएं",
+    settingsPatientLabel: "रोगी:",
+    settingsEmergencyLabel: "आपातकाल:",
+    btnEditProfile: "रोगी प्रोफ़ाइल संपादित करें",
+    btnOpenMedSchedule: "दवा अनुसूची खोलें",
+    modalHistoryTitle: "सत्र स्वास्थ्य इतिहास",
+    thTime: "समय",
+    modalCompareTitle: "मासिक तुलना रिपोर्ट",
+    modalAvgHr: "औसत हृदय गति",
+    modalTotalKicks: "कुल भ्रूण किक",
+    labelThisMonth: "इस महीने",
+    labelLastMonth: "पिछले महीने",
+    modalReportTitle: "मातृ नैदानिक रिपोर्ट",
+    modalReportSub: "अस्पताल-प्रारूप सेंसर सारांश रिपोर्ट",
+    btnSavePdf: "PDF सहेजें / साझा करें",
+    btnSendTelegram: "टेलीग्राम भेजें",
+    btnCopy: "कॉपी करें",
+    modalDoctorTitle: "डॉक्टर AI सारांश",
+    modalBleTitle: "MomCare BLE कनेक्ट करें",
+    bleScanningText: "नजदीकी ESP32-C3 डिवाइस खोज रहा है...",
+    btnRescan: "पुनः स्कैन करें",
+    btnCancel: "रद्द करें",
+    activeLive20Hz: "सक्रिय (लाइव 20Hz)",
+    standbyWaiting: "प्रतीक्षा में",
+    activeTelemetryStream: "सक्रिय सेंसर स्ट्रीम",
+    waitingForSensorStream: "सेंसर डेटा की प्रतीक्षा है"
+  },
+  te: {
+    navSettings: "సెట్టింగ్స్",
+    btnListening: "వింటోంది...",
+    otaBannerTitle: "కొత్త అప్‌డేట్ అందుబాటులో ఉంది",
+    otaBannerDesc: "యాప్‌ను మళ్లీ ఇన్‌స్టాల్ చేయకుండా కొత్త వెర్షన్‌ను ఇన్‌స్టాల్ చేయండి.",
+    otaModalTitle: "కొత్త అప్‌డేట్ సిద్ధంగా ఉంది",
+    otaModalNotes: "యాప్ లోపలే కొత్త వెర్షన్‌ను వెంటనే ఇన్‌స్టాల్ చేసుకోవచ్చు.",
+    btnUpdateNow: "ఇప్పుడే అప్‌డేట్ చేయండి",
+    btnLater: "తర్వాత",
+    sosTitle: "అత్యవసర SOS ప్రారంభించబడింది",
+    sosSubtitle: "3 సార్లు బటన్ నొక్కబడింది",
+    sosEmergencyMobile: "అత్యవసర నంబర్:",
+    sosActionDesc: "నేరుగా అత్యవసర కాల్ మరియు టెలిగ్రామ్ అలర్ట్ పంపబడింది.",
+    sosCallNow: "ఇప్పుడే అత్యవసర కాల్ చేయండి",
+    btnAcknowledge: "అంగీకరించండి",
+    fallTitle: "పడిపోవడం గుర్తించబడింది",
+    fallThresholdDesc: "సురక్షిత స్థాయి కంటే ఎక్కువ ప్రభావం నమోదైంది.",
+    fallAlertDispatched: "సంరక్షకుడు & టెలిగ్రామ్‌కు అలర్ట్ పంపబడింది",
+    btnAcknowledgeAlert: "అలర్ట్‌ను అంగీకరించండి",
+    loginTitle: "MomCare సెటప్",
+    loginStep1Sub: "దశ 1: రోగి వివరాలు",
+    loginStep2Sub: "దశ 2: అత్యవసర సంప్రదింపు",
+    labelMotherName: "తల్లి పేరు",
+    labelMotherPhone: "తల్లి ఫోన్ నంబర్",
+    labelContactName: "సంప్రదింపు పేరు",
+    labelContactPhone: "సంప్రదింపు ఫోన్",
+    phMotherName: "ఉదా. అనన్య",
+    phContactName: "ఉదా. కార్తీక్",
+    btnNext: "తరువాత",
+    btnStartMonitoring: "పర్యవేక్షణ ప్రారంభించండి",
+    headerSubtitle: "తల్లి మరియు శిశు ఆరోగ్య పర్యవేక్షణ — BLE / WiFi",
+    headerPatientPrefix: "రోగి",
+    statusReady: "సిద్ధంగా ఉంది",
+    statusStandby: "వేచి ఉంది",
+    badgeLive: "లైవ్",
+    btnHistory: "చరిత్ర",
+    btnCompare: "పోలిక",
+    btnReport: "రిపోర్ట్",
+    bleStandbyTitle: "బ్లూటూత్ స్టాండ్‌బై",
+    bleStandbyDesc: "లైవ్ ECG, గుండె వేగం, కిక్స్ & ఉష్ణోగ్రత కోసం ESP32 కనెక్ట్ చేయండి.",
+    btnConnectEsp32: "ESP32 కనెక్ట్ చేయండి",
+    kpiHeartRate: "గుండె వేగం",
+    kpiTemperature: "ఉష్ణోగ్రత",
+    kpiFetalKicks: "శిశు కదలికలు",
+    kpiMotion: "కదలిక (G)",
+    kpiPiezo: "పీజో ప్రభావం",
+    kpiFallStatus: "పడిపోయే స్థితి",
+    unitToday: "ఈరోజు",
+    unitRaw: "విలువ",
+    btnReset: "రీసెట్",
+    statusNoIncidents: "సంఘటనలు లేవు",
+    chartEcgTitle: "ECG వేవ్‌ఫారమ్ — AD8232",
+    chartBpmTitle: "గుండె వేగం ధోరణి",
+    chartTempTitle: "ఉష్ణోగ్రత ధోరణి — LM35D",
+    chartMotionTitle: "కదలిక కార్యాచరణ — MPU6050",
+    chartKickTitle: "శిశు కిక్స్ లాగ్ — పీజో",
+    alertLogTitle: "అలర్ట్ లాగ్",
+    btnClear: "క్లియర్",
+    alertLogEmpty: "ఇంకా అలర్ట్‌లు లేవు. పర్యవేక్షణ జరుగుతోంది...",
+    aiInsightsTitle: "ఎడ్జ్ AI అంచనాలు & విశ్లేషణ",
+    aiDisclaimer: "ముందస్తు హెచ్చరిక మరియు పర్యవేక్షణ కోసం. డాక్టర్‌ను సంప్రదించండి.",
+    labelMedsTaken: "మందులు వేసుకున్నారు",
+    btnAiSummary: "AI సారాంశం",
+    aiFetalTitle: "శిశు కదలిక విశ్లేషణ",
+    aiPersonalBaseline: "వ్యక్తిగత బేస్‌లైన్:",
+    aiTodaysTrend: "ఈరోజు ధోరణి:",
+    aiStatusMonitoring: "పర్యవేక్షణ",
+    aiTrendTitle: "గర్భధారణ ఆరోగ్య ధోరణులు",
+    aiStatusGathering: "డేటా సేకరిస్తోంది",
+    aiCollectingBaseline: "ప్రాథమిక డేటా సేకరించబడుతోంది...",
+    aiNutritionTitle: "AI వ్యక్తిగత పోషకాహారం",
+    medSectionTitle: "మందులు & రిమైండర్లు",
+    medSectionSub: "రోజువారీ రిమైండర్లు & ఆటోమేటిక్ నోటిఫికేషన్లు",
+    medFormTitle: "ప్రిస్క్రిప్షన్ ఫారమ్",
+    medDoctorLabel: "వైద్యుని పేరు",
+    medNameLabel: "మందు పేరు",
+    medDosageLabel: "మోతాదు / సూచనలు",
+    medTimeLabel: "రిమైండర్ సమయం (రోజువారీ)",
+    medPrescribeBtn: "సేవ్ & టెలిగ్రామ్ రిమైండర్ ఆన్ చేయండి",
+    medScheduleTitle: "మందుల షెడ్యూల్",
+    medEmptyState: "ఇంకా మందులు జోడించబడలేదు.",
+    phAskMother: "ఆరోగ్య ప్రశ్న అడగండి...",
+    phAskRelative: "సంరక్షకుడి ప్రశ్న అడగండి...",
+    phAskWorkspace: "MomCare AI ని అడగండి...",
+    chatWelcomeMother: "నమస్కారం! నేను మీ వ్యక్తిగత MOMCARE ఆరోగ్య సహాయకురాలిని. తెలుగు, English, தமிழ், हिन्दी, മലയാളം లేదా ಕನ್ನಡలో అడగండి లేదా మాట్లాడండి!",
+    chatWelcomeRelative: "నమస్కారం! నేను MOMCARE సంరక్షకుడి సహాయకురాలిని. తల్లి ఆరోగ్య వివరాలు, అలర్ట్ లేదా ఆసుపత్రి సమాచారం అడగండి.",
+    chatWelcomeWorkspace: "MOMCARE 360 AI సహాయకుడికి స్వాగతం. తెలుగు, English, தமிழ், हिन्दी, മലയാളം లేదా ಕನ್ನಡలో అడగండి.",
+    emergMonitoringBadge: "అత్యవసర పర్యవేక్షణ",
+    statusNoActiveEmergency: "ప్రస్తుత అత్యవసర పరిస్థితి లేదు",
+    activeEmergencyDetected: "అత్యవసర పరిస్థితి గుర్తించబడింది",
+    relEventTypeLabel: "సంఘటన రకం",
+    relEventTimeLabel: "సమయం",
+    relLocationLabel: "ప్రాంతం",
+    relOpenMapRoute: "మ్యాప్ మార్గం తెరవండి",
+    relNotifyLabel: "సంరక్షకుడి నోటిఫికేషన్",
+    tagLiveSynced: "లైవ్ సింక్",
+    chatRelativeTitle: "సంరక్షకుడి AI సహాయకుడు",
+    chatRelativeSubtitle: "ఆరోగ్య ప్రశ్నలు లేదా అలర్ట్ స్థితిని అడగండి",
+    hospTitle: "సమీప ప్రసూతి ఆసుపత్రులు",
+    btnCall108Short: "108 అంబులెన్స్ కాల్",
+    hospLiveMap: "లైవ్ ఏరియా మ్యాప్",
+    hospVerifiedCenters: "ధృవీకరించబడిన వైద్య కేంద్రాలు",
+    btnRoute: "దారి",
+    settingsAppUpdates: "యాప్ అప్‌డేట్‌లు",
+    settingsInstalledVersion: "ఇన్‌స్టాల్ చేసిన వెర్షన్:",
+    settingsManifestUrl: "అప్‌డేట్ మానిఫెస్ట్ URL",
+    btnCheckUpdates: "అప్‌డేట్‌ల కోసం తనిఖీ చేయండి",
+    btnResetBuiltin: "డిఫాల్ట్ రీసెట్",
+    settingsDisplayLang: "డిస్‌ప్లే & భాష",
+    settingsAppLang: "యాప్ భాష",
+    settingsThemeMode: "థీమ్ మోడ్",
+    btnSwitchTheme: "థీమ్ మార్చండి",
+    themeDark: "డార్క్",
+    themeBright: "బ్రైట్",
+    settingsPatientMeds: "రోగి & మందులు",
+    settingsPatientLabel: "రోగి:",
+    settingsEmergencyLabel: "అత్యవసర:",
+    btnEditProfile: "రోగి ప్రొఫైల్ సవరించండి",
+    btnOpenMedSchedule: "మందుల షెడ్యూల్ తెరవండి",
+    modalHistoryTitle: "ఆరోగ్య చరిత్ర",
+    thTime: "సమయం",
+    modalCompareTitle: "నెలవారీ పోలిక నివేదిక",
+    modalAvgHr: "సగటు గుండె వేగం",
+    modalTotalKicks: "మొత్తం శిశు కదలికలు",
+    labelThisMonth: "ఈ నెల",
+    labelLastMonth: "గత నెల",
+    modalReportTitle: "మాతృ వైద్య నివేదిక",
+    modalReportSub: "ఆసుపత్రి ఫార్మాట్ సగటు సెన్సార్ నివేదిక",
+    btnSavePdf: "PDF సేవ్ / షేర్",
+    btnSendTelegram: "టెలిగ్రామ్ పంపండి",
+    btnCopy: "కాపీ",
+    modalDoctorTitle: "డాక్టర్ AI సారాంశం",
+    modalBleTitle: "MomCare BLE కనెక్ట్ చేయండి",
+    bleScanningText: "సమీపంలోని ESP32-C3 పరికరాల కోసం శోధిస్తోంది...",
+    btnRescan: "మళ్లీ స్కాన్ చేయండి",
+    btnCancel: "రద్దు చేయండి",
+    activeLive20Hz: "యాక్టివ్ (లైవ్ 20Hz)",
+    standbyWaiting: "వేచి ఉంది",
+    activeTelemetryStream: "యాక్టివ్ సెన్సార్ స్ట్రీమ్",
+    waitingForSensorStream: "సెన్సార్ డేటా కోసం వేచి ఉంది"
+  },
+  ml: {
+    navSettings: "ക്രമീകരണങ്ങൾ",
+    btnListening: "കേൾക്കുന്നു...",
+    otaBannerTitle: "പുതിയ അപ്‌ഡേറ്റ് ലഭ്യമാണ്",
+    otaBannerDesc: "ആപ്പ് വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യാതെ പുതിയ പതിപ്പ് ഇൻസ്റ്റാൾ ചെയ്യാം.",
+    otaModalTitle: "പുതിയ അപ്‌ഡേറ്റ് ലഭ്യമാണ്",
+    otaModalNotes: "ആപ്പിനുള്ളിൽ തന്നെ പുതിയ പതിപ്പ് ഉടൻ ഇൻസ്റ്റാൾ ചെയ്യാം.",
+    btnUpdateNow: "ഇപ്പോൾ അപ്‌ഡേറ്റ് ചെയ്യുക",
+    btnLater: "പിന്നീട്",
+    sosTitle: "അടിയന്തര SOS പ്രവർത്തനക്ഷമമായി",
+    sosSubtitle: "3 തവണ ബട്ടൺ അമർത്തി",
+    sosEmergencyMobile: "അടിയന്തര നമ്പർ:",
+    sosActionDesc: "നേരിട്ടുള്ള അടിയന്തര കോളും ടെലിഗ്രാം അലേർട്ടും അയച്ചു.",
+    sosCallNow: "ഇപ്പോൾ വിളിക്കുക",
+    btnAcknowledge: "സ്ഥിരീകരിക്കുക",
+    fallTitle: "വീഴ്ച കണ്ടെത്തി",
+    fallThresholdDesc: "സുരക്ഷിത പരിധിയേക്കാൾ കൂടുതൽ ആഘാതം രേഖപ്പെടുത്തി.",
+    fallAlertDispatched: "പരിചാരകനും ടെലിഗ്രാമിനും അലേർട്ട് അയച്ചു",
+    btnAcknowledgeAlert: "അലേർട്ട് സ്ഥിരീകരിക്കുക",
+    loginTitle: "MomCare സജ്ജീകരണം",
+    loginStep1Sub: "ഘട്ടം 1: രോഗിയുടെ വിവരങ്ങൾ",
+    loginStep2Sub: "ഘട്ടം 2: അടിയന്തര കോൺടാക്റ്റ്",
+    labelMotherName: "അമ്മയുടെ പേര്",
+    labelMotherPhone: "അമ്മയുടെ ഫോൺ നമ്പർ",
+    labelContactName: "ബന്ധപ്പെടേണ്ടയാളുടെ പേര്",
+    labelContactPhone: "ഫോൺ നമ്പർ",
+    phMotherName: "ഉദാ. അനന്യ",
+    phContactName: "ഉദാ. കാർത്തിക്",
+    btnNext: "അടുത്തത്",
+    btnStartMonitoring: "നിരീക്ഷണം ആരംഭിക്കുക",
+    headerSubtitle: "മാതൃ-ശിശു ആരോഗ്യ നിരീക്ഷണം — BLE / WiFi",
+    headerPatientPrefix: "രോഗി",
+    statusReady: "തയ്യാർ",
+    statusStandby: "കാത്തിരിക്കുന്നു",
+    badgeLive: "തത്സമയം",
+    btnHistory: "ചരിത്രം",
+    btnCompare: "താരതമ്യം",
+    btnReport: "റിപ്പോർട്ട്",
+    bleStandbyTitle: "ബ്ലൂടൂത്ത് സ്റ്റാൻഡ്‌ബൈ",
+    bleStandbyDesc: "തത്സമയ ECG, ഹൃദയമിടിപ്പ്, ചലനം, താപനില എന്നിവയ്ക്കായി ESP32 ബന്ധിപ്പിക്കുക.",
+    btnConnectEsp32: "ESP32 ബന്ധിപ്പിക്കുക",
+    kpiHeartRate: "ഹൃദയമിടിപ്പ്",
+    kpiTemperature: "താപനില",
+    kpiFetalKicks: "കുഞ്ഞിന്റെ ചവിട്ട്",
+    kpiMotion: "ചലനം (G)",
+    kpiPiezo: "പീസോ ആഘാതം",
+    kpiFallStatus: "വീഴ്ച നില",
+    unitToday: "ഇന്ന്",
+    unitRaw: "അളവ്",
+    btnReset: "പുനഃസജ്ജമാക്കുക",
+    statusNoIncidents: "സംഭവങ്ങളൊന്നുമില്ല",
+    chartEcgTitle: "ECG തരംഗം — AD8232",
+    chartBpmTitle: "ഹൃദയമിടിപ്പ് പ്രവണത",
+    chartTempTitle: "താപനില പ്രവണത — LM35D",
+    chartMotionTitle: "ചലന പ്രവർത്തനം — MPU6050",
+    chartKickTitle: "കുഞ്ഞിന്റെ ചലന ലോഗ് — പീസോ",
+    alertLogTitle: "അലേർട്ട് ലോഗ്",
+    btnClear: "മായ്ക്കുക",
+    alertLogEmpty: "അലേർട്ടുകളൊന്നുമില്ല. നിരീക്ഷിക്കുന്നു...",
+    aiInsightsTitle: "AI വിശകലനവും പ്രവചനങ്ങളും",
+    aiDisclaimer: "മുൻകരുതലിനും നിരീക്ഷണത്തിനും മാത്രം. ഡോക്ടറെ കാണുക.",
+    labelMedsTaken: "മരുന്ന് കഴിച്ചു",
+    btnAiSummary: "AI സംഗ്രഹം",
+    aiFetalTitle: "കുഞ്ഞിന്റെ ചലന വിശകലനം",
+    aiPersonalBaseline: "വ്യക്തിഗത അടിസ്ഥാനം:",
+    aiTodaysTrend: "ഇന്നത്തെ പ്രവണത:",
+    aiStatusMonitoring: "നിരീക്ഷിക്കുന്നു",
+    aiTrendTitle: "ഗർഭകാല ആരോഗ്യ പ്രവണതകൾ",
+    aiStatusGathering: "വിവരങ്ങൾ ശേഖരിക്കുന്നു",
+    aiCollectingBaseline: "അടിസ്ഥാന വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
+    aiNutritionTitle: "AI വ്യക്തിഗത പോഷകാഹാരം",
+    medSectionTitle: "മരുന്നുകളും ഓർമ്മപ്പെടുത്തലുകളും",
+    medSectionSub: "ദിവസേനയുള്ള ഓർമ്മപ്പെടുത്തലുകളും അറിയിപ്പുകളും",
+    medFormTitle: "മരുന്ന് കുറിപ്പ് ഫോം",
+    medDoctorLabel: "ഡോക്ടറുടെ പേര്",
+    medNameLabel: "മരുന്നിന്റെ പേര്",
+    medDosageLabel: "അളവ് / നിർദ്ദേശങ്ങൾ",
+    medTimeLabel: "ഓർമ്മപ്പെടുത്തൽ സമയം (ദിവസേന)",
+    medPrescribeBtn: "സേവ് & ടെലിഗ്രാം ഓർമ്മപ്പെടുത്തൽ",
+    medScheduleTitle: "നിശ്ചയിച്ച മരുന്നുകൾ",
+    medEmptyState: "മരുന്നുകളൊന്നും ചേർത്തിട്ടില്ല.",
+    phAskMother: "ആരോഗ്യ ചോദ്യം ചോദിക്കൂ...",
+    phAskRelative: "പരിചാരക ചോദ്യം ചോദിക്കൂ...",
+    phAskWorkspace: "MomCare AI യോട് ചോദിക്കൂ...",
+    chatWelcomeMother: "നമസ്കാരം! ഞാൻ നിങ്ങളുടെ സ്വകാര്യ MOMCARE ആരോഗ്യ സഹായിയാണ്. മലയാളം, English, தமிழ், हिन्दी, తెలుగు അല്ലെങ്കിൽ ಕನ್ನಡ ഭാഷകളിൽ ചോദിക്കുകയോ സംസാരിക്കുകയോ ചെയ്യാം!",
+    chatWelcomeRelative: "നമസ്കാരം! ഞാൻ MOMCARE പരിചാരക സഹായിയാണ്. അമ്മയുടെ ആരോഗ്യനില, അലേർട്ട്, സ്ഥലം അല്ലെങ്കിൽ ആശുപത്രി വിവരങ്ങൾ ചോദിക്കാം.",
+    chatWelcomeWorkspace: "MOMCARE 360 AI സഹായിയിലേക്ക് സ്വാഗതം. മലയാളം, English, தமிழ், हिन्दी, తెలుగు അല്ലെങ്കിൽ ಕನ್ನಡയിൽ ചോദിക്കൂ.",
+    emergMonitoringBadge: "അടിയന്തര നിരീക്ഷണം",
+    statusNoActiveEmergency: "അടിയന്തര സാഹചര്യം ഇല്ല",
+    activeEmergencyDetected: "അടിയന്തര സാഹചര്യം കണ്ടെത്തി",
+    relEventTypeLabel: "സംഭവത്തിന്റെ തരം",
+    relEventTimeLabel: "സമയം",
+    relLocationLabel: "സ്ഥലം",
+    relOpenMapRoute: "മാപ്പ് വഴി തുറക്കുക",
+    relNotifyLabel: "പരിചാരക അറിയിപ്പ്",
+    tagLiveSynced: "തത്സമയ സിങ്ക്",
+    chatRelativeTitle: "പരിചാരക AI സഹായി",
+    chatRelativeSubtitle: "ആരോഗ്യ ചോദ്യങ്ങളോ അലേർട്ട് നിലയോ ചോദിക്കൂ",
+    hospTitle: "സമീപ പ്രസവ ആശുപത്രികൾ",
+    btnCall108Short: "108 ആംബുലൻസ് വിളിക്കുക",
+    hospLiveMap: "തത്സമയ മാപ്പ്",
+    hospVerifiedCenters: "അംഗീകൃത മെഡിക്കൽ കേന്ദ്രങ്ങൾ",
+    btnRoute: "വഴി",
+    settingsAppUpdates: "ആപ്പ് അപ്‌ഡേറ്റുകൾ",
+    settingsInstalledVersion: "ഇൻസ്റ്റാൾ ചെയ്ത പതിപ്പ്:",
+    settingsManifestUrl: "അപ്‌ഡേറ്റ് മാനിഫെസ്റ്റ് URL",
+    btnCheckUpdates: "അപ്‌ഡേറ്റുകൾ പരിശോധിക്കുക",
+    btnResetBuiltin: "ഡിഫോൾട്ട് പുനഃസജ്ജമാക്കുക",
+    settingsDisplayLang: "ഡിസ്‌പ്ലേയും ഭാഷയും",
+    settingsAppLang: "ആപ്പ് ഭാഷ",
+    settingsThemeMode: "തീം മോഡ്",
+    btnSwitchTheme: "തീം മാറ്റുക",
+    themeDark: "ഡാർക്ക്",
+    themeBright: "ബ്രൈറ്റ്",
+    settingsPatientMeds: "രോഗിയും മരുന്നുകളും",
+    settingsPatientLabel: "രോഗി:",
+    settingsEmergencyLabel: "അടിയന്തരം:",
+    btnEditProfile: "പ്രൊഫൈൽ തിരുത്തുക",
+    btnOpenMedSchedule: "മരുന്ന് പട്ടിക തുറക്കുക",
+    modalHistoryTitle: "ആരോഗ്യ ചരിത്രം",
+    thTime: "സമയം",
+    modalCompareTitle: "പ്രതിമാസ താരതമ്യ റിപ്പോർട്ട്",
+    modalAvgHr: "ശരാശരി ഹൃദയമിടിപ്പ്",
+    modalTotalKicks: "ആകെ കുഞ്ഞിന്റെ ചവിട്ട്",
+    labelThisMonth: "ഈ മാസം",
+    labelLastMonth: "കഴിഞ്ഞ മാസം",
+    modalReportTitle: "മാതൃ ക്ലിനിക്കൽ റിപ്പോർട്ട്",
+    modalReportSub: "ആശുപത്രി ഫോർമാറ്റ് സെൻസർ ശരാശരി സംഗ്രഹം",
+    btnSavePdf: "PDF സേവ് / ഷെയർ",
+    btnSendTelegram: "ടെലിഗ്രാം അയയ്ക്കുക",
+    btnCopy: "പകർത്തുക",
+    modalDoctorTitle: "ഡോക്ടർ AI സംഗ്രഹം",
+    modalBleTitle: "MomCare BLE ബന്ധിപ്പിക്കുക",
+    bleScanningText: "സമീപത്തുള്ള ESP32-C3 ഉപകരണങ്ങൾ തിരയുന്നു...",
+    btnRescan: "വീണ്ടും തിരയുക",
+    btnCancel: "റദ്ദാക്കുക",
+    activeLive20Hz: "സജീവം (തത്സമയം 20Hz)",
+    standbyWaiting: "കാത്തിരിക്കുന്നു",
+    activeTelemetryStream: "തത്സമയ സെൻസർ സ്ട്രീം",
+    waitingForSensorStream: "സെൻസർ ഡാറ്റയ്ക്കായി കാത്തിരിക്കുന്നു"
+  },
+  kn: {
+    navSettings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+    btnListening: "ಕೇಳುತ್ತಿದೆ...",
+    otaBannerTitle: "ಹೊಸ ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ",
+    otaBannerDesc: "ಆಪ್ ಅನ್ನು ಮರು-ಸ್ಥಾಪಿಸದೆ ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಸ್ಥಾಪಿಸಬಹುದು.",
+    otaModalTitle: "ಹೊಸ ಅಪ್‌ಡೇಟ್ ಲಭ್ಯ",
+    otaModalNotes: "ಆಪ್ ಒಳಗೇ ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ತಕ್ಷಣ ಸ್ಥಾಪಿಸಬಹುದು.",
+    btnUpdateNow: "ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
+    btnLater: "ನಂತರ",
+    sosTitle: "ತುರ್ತು SOS ಸಕ್ರಿಯಗೊಂಡಿದೆ",
+    sosSubtitle: "3 ಬಾರಿ ಬಟನ್ ಒತ್ತಲಾಗಿದೆ",
+    sosEmergencyMobile: "ತುರ್ತು ಸಂಖ್ಯೆ:",
+    sosActionDesc: "ನೇರ ತುರ್ತು ಕರೆ ಮತ್ತು ಟೆಲಿಗ್ರಾಮ್ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+    sosCallNow: "ಈಗ ತುರ್ತು ಕರೆ ಮಾಡಿ",
+    btnAcknowledge: "ದೃಢೀಕರಿಸಿ",
+    fallTitle: "ಬೀಳುವಿಕೆ ಪತ್ತೆಯಾಗಿದೆ",
+    fallThresholdDesc: "ಸುರಕ್ಷಿತ ಮಿತಿಗಿಂತ ಹೆಚ್ಚಿನ ಆಘಾತ ದಾಖಲಾಗಿದೆ.",
+    fallAlertDispatched: "ಪಾಲಕರು ಮತ್ತು ಟೆಲಿಗ್ರಾಮ್‌ಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+    btnAcknowledgeAlert: "ಎಚ್ಚರಿಕೆ ದೃಢೀಕರಿಸಿ",
+    loginTitle: "MomCare ಸೆಟಪ್",
+    loginStep1Sub: "ಹಂತ 1: ರೋಗಿಯ ವಿವರಗಳು",
+    loginStep2Sub: "ಹಂತ 2: ತುರ್ತು ಸಂಪರ್ಕ",
+    labelMotherName: "ತಾಯಿಯ ಹೆಸರು",
+    labelMotherPhone: "ತಾಯಿಯ ಫೋನ್ ಸಂಖ್ಯೆ",
+    labelContactName: "ಸಂಪರ್ಕ ಹೆಸರು",
+    labelContactPhone: "ಸಂಪರ್ಕ ಫೋನ್",
+    phMotherName: "ಉದಾ. ಅನನ್ಯ",
+    phContactName: "ಉದಾ. ಕಾರ್ತಿಕ್",
+    btnNext: "ಮುಂದೆ",
+    btnStartMonitoring: "ಮೇಲ್ವಿಚಾರಣೆ ಪ್ರಾರಂಭಿಸಿ",
+    headerSubtitle: "ತಾಯಿ ಮತ್ತು ಶಿಶು ಆರೋಗ್ಯ ಮೇಲ್ವಿಚಾರಣೆ — BLE / WiFi",
+    headerPatientPrefix: "ರೋಗಿ",
+    statusReady: "ಸಿದ್ಧ",
+    statusStandby: "ಕಾಯುತ್ತಿದೆ",
+    badgeLive: "ಲೈವ್",
+    btnHistory: "ಇತಿಹಾಸ",
+    btnCompare: "ಹೋಲಿಕೆ",
+    btnReport: "ವರದಿ",
+    bleStandbyTitle: "ಬ್ಲೂಟೂತ್ ಸ್ಟ್ಯಾಂಡ್‌ಬೈ",
+    bleStandbyDesc: "ಲೈವ್ ECG, ಹೃದಯ ಬಡಿತ, ಒದೆತ ಮತ್ತು ತಾಪಮಾನಕ್ಕಾಗಿ ESP32 ಸಂಪರ್ಕಿಸಿ.",
+    btnConnectEsp32: "ESP32 ಸಂಪರ್ಕಿಸಿ",
+    kpiHeartRate: "ಹೃದಯ ಬಡಿತ",
+    kpiTemperature: "ತಾಪಮಾನ",
+    kpiFetalKicks: "ಶಿಶುವಿನ ಒದೆತ",
+    kpiMotion: "ಚಲನೆ (G)",
+    kpiPiezo: "ಪೀಜೋ ಆಘಾತ",
+    kpiFallStatus: "ಬೀಳುವ ಸ್ಥಿತಿ",
+    unitToday: "ಇಂದು",
+    unitRaw: "ಮೌಲ್ಯ",
+    btnReset: "ಮರುಹೊಂದಿಸಿ",
+    statusNoIncidents: "ಯಾವುದೇ ಘಟನೆಗಳಿಲ್ಲ",
+    chartEcgTitle: "ECG ತರಂಗ — AD8232",
+    chartBpmTitle: "ಹೃದಯ ಬಡಿತ ಪ್ರವೃತ್ತಿ",
+    chartTempTitle: "ತಾಪಮಾನ ಪ್ರವೃತ್ತಿ — LM35D",
+    chartMotionTitle: "ಚಲನೆ ಚಟುವಟಿಕೆ — MPU6050",
+    chartKickTitle: "ಶಿಶುವಿನ ಒದೆತ ಲಾಗ್ — ಪೀಜೋ",
+    alertLogTitle: "ಎಚ್ಚರಿಕೆ ಲಾಗ್",
+    btnClear: "ಅಳಿಸಿ",
+    alertLogEmpty: "ಇನ್ನೂ ಯಾವುದೇ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ. ಮೇಲ್ವಿಚಾರಣೆ ನಡೆಯುತ್ತಿದೆ...",
+    aiInsightsTitle: "ಎಡ್ಜ್ AI ಒಳನೋಟಗಳು ಮತ್ತು ಮುನ್ಸೂಚನೆ",
+    aiDisclaimer: "ಮುನ್ನೆಚ್ಚರಿಕೆ ಮತ್ತು ಮೇಲ್ವಿಚಾರಣೆಗೆ. ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    labelMedsTaken: "ಔಷಧಿ ತೆಗೆದುಕೊಂಡಿದೆ",
+    btnAiSummary: "AI ಸಾರಾಂಶ",
+    aiFetalTitle: "ಶಿಶು ಚಲನೆ ವಿಶ್ಲೇಷಣೆ",
+    aiPersonalBaseline: "ವೈಯಕ್ತಿಕ ಆಧಾರ:",
+    aiTodaysTrend: "ಇಂದಿನ ಪ್ರವೃತ್ತಿ:",
+    aiStatusMonitoring: "ಮೇಲ್ವಿಚಾರಣೆ",
+    aiTrendTitle: "ಗರ್ಭಧಾರಣೆ ಆರೋಗ್ಯ ಪ್ರವೃತ್ತಿ",
+    aiStatusGathering: "ಡೇಟಾ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತಿದೆ",
+    aiCollectingBaseline: "ಮೂಲ ಡೇಟಾ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತಿದೆ...",
+    aiNutritionTitle: "AI ವೈಯಕ್ತಿಕ ಪೋಷಣೆ",
+    medSectionTitle: "ಔಷಧಿ ಮತ್ತು ಜ್ಞಾಪನೆಗಳು",
+    medSectionSub: "ದೈನಂದಿನ ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಸ್ವಯಂಚಾಲಿತ ಸೂಚನೆಗಳು",
+    medFormTitle: "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಫಾರ್ಮ್",
+    medDoctorLabel: "ವೈದ್ಯರ ಹೆಸರು",
+    medNameLabel: "ಔಷಧಿಯ ಹೆಸರು",
+    medDosageLabel: "ಪ್ರಮಾಣ / ಸೂಚನೆಗಳು",
+    medTimeLabel: "ಜ್ಞಾಪನೆ ಸಮಯ (ಪ್ರತಿದಿನ)",
+    medPrescribeBtn: "ಉಳಿಸಿ ಮತ್ತು ಟೆಲಿಗ್ರಾಮ್ ಜ್ಞಾಪನೆ ಆನ್ ಮಾಡಿ",
+    medScheduleTitle: "ನಿಗದಿತ ಔಷಧಿಗಳು",
+    medEmptyState: "ಇನ್ನೂ ಯಾವುದೇ ಔಷಧಿಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.",
+    phAskMother: "ಆರೋಗ್ಯ ಪ್ರಶ್ನೆ ಕೇಳಿ...",
+    phAskRelative: "ಪಾಲಕರ ಪ್ರಶ್ನೆ ಕೇಳಿ...",
+    phAskWorkspace: "MomCare AI ಗೆ ಕೇಳಿ...",
+    chatWelcomeMother: "ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ವೈಯಕ್ತಿಕ MOMCARE ಆರೋಗ್ಯ ಸಹಾಯಕಿ. ಕನ್ನಡ, English, தமிழ், हिन्दी, తెలుగు ಅಥವಾ മലയാളಂ ನಲ್ಲಿ ಕೇಳಿ ಅಥವಾ ಮಾತನಾಡಿ!",
+    chatWelcomeRelative: "ನಮಸ್ಕಾರ! ನಾನು MOMCARE ಪಾಲಕರ ಸಹಾಯಕಿ. ತಾಯಿಯ ಆರೋಗ್ಯ, ಎಚ್ಚರಿಕೆ, ಸ್ಥಳ ಅಥವಾ ಆಸ್ಪತ್ರೆ ವಿವರಗಳನ್ನು ಕೇಳಿ.",
+    chatWelcomeWorkspace: "MOMCARE 360 AI ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ. ಕನ್ನಡ, English, தமிழ், हिन्दी, తెలుగు ಅಥವಾ മലയാളಂ ನಲ್ಲಿ ಕೇಳಿ.",
+    emergMonitoringBadge: "ತುರ್ತು ಮೇಲ್ವಿಚಾರಣೆ",
+    statusNoActiveEmergency: "ಯಾವುದೇ ತುರ್ತು ಪರಿಸ್ಥಿತಿ ಇಲ್ಲ",
+    activeEmergencyDetected: "ತುರ್ತು ಪರಿಸ್ಥಿತಿ ಪತ್ತೆಯಾಗಿದೆ",
+    relEventTypeLabel: "ಘಟನೆಯ ಪ್ರಕಾರ",
+    relEventTimeLabel: "ಸಮಯ",
+    relLocationLabel: "ಸ್ಥಳ",
+    relOpenMapRoute: "ಮ್ಯಾಪ್ ದಾರಿ ತೆರೆಯಿರಿ",
+    relNotifyLabel: "ಪಾಲಕರ ಸೂಚನೆ",
+    tagLiveSynced: "ಲೈವ್ ಸಿಂಕ್",
+    chatRelativeTitle: "ಪಾಲಕರ AI ಸಹಾಯಕ",
+    chatRelativeSubtitle: "ಆರೋಗ್ಯ ಪ್ರಶ್ನೆಗಳು ಅಥವಾ ಎಚ್ಚರಿಕೆ ಸ್ಥಿತಿ ಕೇಳಿ",
+    hospTitle: "ಹತ್ತಿರದ ಹೆರಿಗೆ ಆಸ್ಪತ್ರೆಗಳು",
+    btnCall108Short: "108 ಆಂಬ್ಯುಲೆನ್ಸ್ ಕರೆ",
+    hospLiveMap: "ಲೈವ್ ಪ್ರದೇಶ ನಕ್ಷೆ",
+    hospVerifiedCenters: "ಪರಿಶೀಲಿಸಿದ ವೈದ್ಯಕೀಯ ಕೇಂದ್ರಗಳು",
+    btnRoute: "ದಾರಿ",
+    settingsAppUpdates: "ಆಪ್ ಅಪ್‌ಡೇಟ್‌ಗಳು",
+    settingsInstalledVersion: "ಸ್ಥಾಪಿಸಿದ ಆವೃತ್ತಿ:",
+    settingsManifestUrl: "ಅಪ್‌ಡೇಟ್ ಮ್ಯಾನಿಫೆಸ್ಟ್ URL",
+    btnCheckUpdates: "ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+    btnResetBuiltin: "ಡೀಫಾಲ್ಟ್ ಮರುಹೊಂದಿಸಿ",
+    settingsDisplayLang: "ಡಿಸ್‌ಪ್ಲೇ ಮತ್ತು ಭಾಷೆ",
+    settingsAppLang: "ಆಪ್ ಭಾಷೆ",
+    settingsThemeMode: "ಥೀಮ್ ಮೋಡ್",
+    btnSwitchTheme: "ಥೀಮ್ ಬದಲಿಸಿ",
+    themeDark: "ಡಾರ್ಕ್",
+    themeBright: "ಬ್ರೈಟ್",
+    settingsPatientMeds: "ರೋಗಿ ಮತ್ತು ಔಷಧಿಗಳು",
+    settingsPatientLabel: "ರೋಗಿ:",
+    settingsEmergencyLabel: "ತುರ್ತು:",
+    btnEditProfile: "ಪ್ರೊಫೈಲ್ ತಿದ್ದುಪಡಿ",
+    btnOpenMedSchedule: "ಔಷಧಿ ವೇಳಾಪಟ್ಟಿ ತೆರೆಯಿರಿ",
+    modalHistoryTitle: "ಆರೋಗ್ಯ ಇತಿಹಾಸ",
+    thTime: "ಸಮಯ",
+    modalCompareTitle: "ಮಾಸಿಕ ಹೋಲಿಕೆ ವರದಿ",
+    modalAvgHr: "ಸರಾಸರಿ ಹೃದಯ ಬಡಿತ",
+    modalTotalKicks: "ಒಟ್ಟು ಶಿಶು ಒದೆತ",
+    labelThisMonth: "ಈ ತಿಂಗಳು",
+    labelLastMonth: "ಕಳೆದ ತಿಂಗಳು",
+    modalReportTitle: "ತಾಯಂದಿರ ವೈದ್ಯಕೀಯ ವರದಿ",
+    modalReportSub: "ಆಸ್ಪತ್ರೆ ಸ್ವರೂಪದ ಸಂವೇದಕ ಸಾರಾಂಶ",
+    btnSavePdf: "PDF ಉಳಿಸಿ / ಹಂಚಿ",
+    btnSendTelegram: "ಟೆಲಿಗ್ರಾಮ್ ಕಳುಹಿಸಿ",
+    btnCopy: "ನಕಲಿಸಿ",
+    modalDoctorTitle: "ವೈದ್ಯರ AI ಸಾರಾಂಶ",
+    modalBleTitle: "MomCare BLE ಸಂಪರ್ಕಿಸಿ",
+    bleScanningText: "ಹತ್ತಿರದ ESP32-C3 ಸಾಧನಗಳನ್ನು ಹುಡುಕುತ್ತಿದೆ...",
+    btnRescan: "ಮರು ಸ್ಕ್ಯಾನ್",
+    btnCancel: "ರದ್ದುಮಾಡಿ",
+    activeLive20Hz: "ಸಕ್ರಿಯ (ಲೈವ್ 20Hz)",
+    standbyWaiting: "ಕಾಯುತ್ತಿದೆ",
+    activeTelemetryStream: "ಸಕ್ರಿಯ ಸಂವೇದಕ ಸ್ಟ್ರೀಮ್",
+    waitingForSensorStream: "ಸಂವೇದಕ ಡೇಟಾಗೆ ಕಾಯುತ್ತಿದೆ"
+  }
+};
+
+Object.keys(i18nExtra).forEach((code) => {
+  if (i18n[code]) {
+    Object.assign(i18n[code], i18nExtra[code]);
+  }
+});
+
 const langSpeechCodes = {
   en: 'en-IN',
   ta: 'ta-IN',
@@ -3180,13 +4045,47 @@ window.changeLanguage = function(lang) {
   if (hudLang) hudLang.textContent = langDisplayNames[lang] || 'English';
 
   // Apply translations to all data-i18n elements
-  const dict = i18n[lang];
+  const dict = i18n[lang] || i18n.en;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (dict[key]) {
       el.textContent = dict[key];
     }
   });
+
+  // Translate input placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) {
+      el.setAttribute('placeholder', dict[key]);
+    }
+  });
+
+  // Translate initial AI welcome bubbles & idle Read Aloud buttons
+  const motherWelcome = document.getElementById('motherWelcomeChatMsg');
+  if (motherWelcome && dict.chatWelcomeMother) motherWelcome.textContent = dict.chatWelcomeMother;
+  const relWelcome = document.getElementById('relativeWelcomeChatMsg');
+  if (relWelcome && dict.chatWelcomeRelative) relWelcome.textContent = dict.chatWelcomeRelative;
+  const wsWelcome = document.getElementById('cbWorkspaceWelcomeMsg');
+  if (wsWelcome && dict.chatWelcomeWorkspace) wsWelcome.textContent = dict.chatWelcomeWorkspace;
+
+  document.querySelectorAll('.read-aloud-btn:not(.reading)').forEach(btn => {
+    btn.innerHTML = getReadAloudIdleLabel(lang);
+  });
+
+  // Refresh dynamic localized labels (theme button, standby indicator, patient prefix, live status)
+  if (typeof applyTheme === 'function') {
+    applyTheme(isLightMode() ? 'light' : 'dark');
+  }
+  if (typeof applyProfileToUI === 'function') {
+    applyProfileToUI();
+  }
+  if (typeof refreshStandbyStatusLabel === 'function') {
+    refreshStandbyStatusLabel();
+  }
+  if (typeof syncSharedModules === 'function' && window.currentVitals) {
+    syncSharedModules(window.currentVitals, {});
+  }
 
   renderQuickChips();
 };
@@ -3355,13 +4254,13 @@ window.syncSharedModules = function(data, history) {
     if (isLive && (fallAlert || sosCall)) {
       relBanner.classList.add('has-emergency');
       relEmergDetails.classList.remove('hidden');
-      relStatusLabel.innerHTML = `<span class="inline-dot danger"></span> ACTIVE EMERGENCY DETECTED`;
+      relStatusLabel.innerHTML = `<span class="inline-dot danger"></span> ${escapeHtml(dict.activeEmergencyDetected || 'ACTIVE EMERGENCY DETECTED')}`;
       if (relEventTime) relEventTime.textContent = new Date().toLocaleTimeString('en-IN');
       if (relEventType) relEventType.textContent = sosCall ? '3-Button SOS Emergency Call' : 'Possible Fall Event (>3.5G Impact)';
     } else {
       relBanner.classList.remove('has-emergency');
       relEmergDetails.classList.add('hidden');
-      relStatusLabel.innerHTML = `<span class="inline-dot safe"></span> No active emergency`;
+      relStatusLabel.innerHTML = `<span class="inline-dot safe"></span> ${escapeHtml(dict.statusNoActiveEmergency || 'No active emergency')}`;
     }
   }
 
@@ -3375,7 +4274,7 @@ window.syncSharedModules = function(data, history) {
       docStatusBpm.className = (bpm >= 60 && bpm <= 100) ? 'doc-vital-status normal' : 'doc-vital-status attention';
     } else {
       docValBpm.textContent = '--';
-      docStatusBpm.textContent = 'Waiting for sensor data';
+      docStatusBpm.textContent = dict.waitingSensorData || 'Waiting for sensor data';
       docStatusBpm.className = 'doc-vital-status waiting';
     }
   }
@@ -3389,7 +4288,7 @@ window.syncSharedModules = function(data, history) {
       docStatusSpo2.className = spo2 >= 95 ? 'doc-vital-status normal' : 'doc-vital-status attention';
     } else {
       docValSpo2.textContent = '--';
-      docStatusSpo2.textContent = 'Waiting for sensor data';
+      docStatusSpo2.textContent = dict.waitingSensorData || 'Waiting for sensor data';
       docStatusSpo2.className = 'doc-vital-status waiting';
     }
   }
@@ -3403,7 +4302,7 @@ window.syncSharedModules = function(data, history) {
       docStatusTemp.className = temp > 37.5 ? 'doc-vital-status attention' : 'doc-vital-status normal';
     } else {
       docValTemp.textContent = '--';
-      docStatusTemp.textContent = 'Waiting for sensor data';
+      docStatusTemp.textContent = dict.waitingSensorData || 'Waiting for sensor data';
       docStatusTemp.className = 'doc-vital-status waiting';
     }
   }
@@ -3417,7 +4316,7 @@ window.syncSharedModules = function(data, history) {
       docStatusBp.className = 'doc-vital-status normal';
     } else {
       docValBp.textContent = '-- / --';
-      docStatusBp.textContent = 'Waiting for sensor data';
+      docStatusBp.textContent = dict.waitingSensorData || 'Waiting for sensor data';
       docStatusBp.className = 'doc-vital-status waiting';
     }
   }
@@ -3431,7 +4330,7 @@ window.syncSharedModules = function(data, history) {
       docStatusAnemia.className = 'doc-vital-status normal';
     } else {
       docValAnemia.textContent = '--';
-      docStatusAnemia.textContent = 'Waiting for sensor data';
+      docStatusAnemia.textContent = dict.waitingSensorData || 'Waiting for sensor data';
       docStatusAnemia.className = 'doc-vital-status waiting';
     }
   }
@@ -3445,7 +4344,7 @@ window.syncSharedModules = function(data, history) {
       docStatusMotion.className = fallAlert ? 'doc-vital-status emergency' : 'doc-vital-status normal';
     } else {
       docValMotion.textContent = '--';
-      docStatusMotion.textContent = 'Waiting for sensor data';
+      docStatusMotion.textContent = dict.waitingSensorData || 'Waiting for sensor data';
       docStatusMotion.className = 'doc-vital-status waiting';
     }
   }
@@ -3455,17 +4354,17 @@ window.syncSharedModules = function(data, history) {
   const doctorConnBadge = document.getElementById('doctorConnBadge');
   const doctorConnText = document.getElementById('doctorConnText');
   const doctorLiveDot = document.getElementById('doctorLiveDot');
-  if (docTelemetryStatus) docTelemetryStatus.textContent = isLive ? 'Active (Live 20Hz)' : 'Standby (Waiting)';
+  if (docTelemetryStatus) docTelemetryStatus.textContent = isLive ? (dict.activeLive20Hz || 'Active (Live 20Hz)') : (dict.standbyWaiting || 'Standby (Waiting)');
   if (docLastUpdate) docLastUpdate.textContent = isLive ? new Date().toLocaleTimeString('en-IN') : '--:--:--';
   if (doctorConnBadge && doctorConnText && doctorLiveDot) {
     if (isLive) {
       doctorConnBadge.className = 'doctor-conn-badge live';
       doctorLiveDot.style.background = '#4ade80';
-      doctorConnText.textContent = 'Active Telemetry Stream';
+      doctorConnText.textContent = dict.activeTelemetryStream || 'Active Telemetry Stream';
     } else {
       doctorConnBadge.className = 'doctor-conn-badge waiting';
       doctorLiveDot.style.background = '#38bdf8';
-      doctorConnText.textContent = 'Waiting for Sensor Stream';
+      doctorConnText.textContent = dict.waitingForSensorStream || 'Waiting for Sensor Stream';
     }
   }
 
@@ -3624,14 +4523,42 @@ function getNativeSpeechPlugin() {
 
 let nativeSpeechPartialListener = null;
 let nativeSpeechStateListener = null;
+let nativeSpeechWatchdogTimer = null;
+let nativeSpeechFinalizeTimer = null;
+let nativeSpeechSessionId = 0;
+
+async function cleanupNativeSpeechListeners() {
+  if (nativeSpeechWatchdogTimer) {
+    clearTimeout(nativeSpeechWatchdogTimer);
+    nativeSpeechWatchdogTimer = null;
+  }
+  if (nativeSpeechFinalizeTimer) {
+    clearTimeout(nativeSpeechFinalizeTimer);
+    nativeSpeechFinalizeTimer = null;
+  }
+  if (nativeSpeechPartialListener) {
+    try { await nativeSpeechPartialListener.remove(); } catch (_) {}
+    nativeSpeechPartialListener = null;
+  }
+  if (nativeSpeechStateListener) {
+    try { await nativeSpeechStateListener.remove(); } catch (_) {}
+    nativeSpeechStateListener = null;
+  }
+}
 
 async function stopActiveRecognition(discardTranscript = true) {
   const nativeSpeech = getNativeSpeechPlugin();
   if (nativeSpeech && isRecognizing) {
+    nativeSpeechSessionId += 1;
     cancelVoiceSubmit = discardTranscript;
-    try { await nativeSpeech.stop(); } catch (_) {}
-    if (nativeSpeechPartialListener) { try { await nativeSpeechPartialListener.remove(); } catch (_) {} nativeSpeechPartialListener = null; }
-    if (nativeSpeechStateListener) { try { await nativeSpeechStateListener.remove(); } catch (_) {} nativeSpeechStateListener = null; }
+    // SpeechRecognition.java stop() does not call call.resolve(), so race with a short timeout
+    try {
+      await Promise.race([
+        nativeSpeech.stop(),
+        new Promise((resolve) => setTimeout(resolve, 350))
+      ]);
+    } catch (_) {}
+    await cleanupNativeSpeechListeners();
     isRecognizing = false;
     resetMicButtonsUI(discardTranscript ? '' : null);
     return;
@@ -3665,7 +4592,7 @@ window.toggleVoiceInput = async function(context) {
   const nativeSpeech = getNativeSpeechPlugin();
   if (isCapacitorNative || nativeSpeech) {
     if (!nativeSpeech) {
-      if (fb) fb.textContent = 'Native SpeechRecognition plugin unavailable. Run npx cap sync android and rebuild the APK.';
+      if (fb) fb.textContent = 'Native SpeechRecognition plugin unavailable. Rebuild the APK.';
       return;
     }
 
@@ -3674,75 +4601,138 @@ window.toggleVoiceInput = async function(context) {
       return;
     }
 
-    try {
-      const avail = await nativeSpeech.available();
-      if (!avail || !avail.available) {
-        if (fb) fb.textContent = 'Speech recognition service is not available on this Android device.';
-        return;
-      }
+    const sessionId = ++nativeSpeechSessionId;
+    const dict = i18n[currentLanguage] || i18n.en;
+    const targetLang = langSpeechCodes[currentLanguage] || 'en-IN';
+    let latestTranscript = '';
+    let finalized = false;
 
+    const finalizeNativeVoice = async (recognizedText, customFeedback = null) => {
+      if (finalized || sessionId !== nativeSpeechSessionId) return;
+      finalized = true;
+      await cleanupNativeSpeechListeners();
+      isRecognizing = false;
+      if (btn) btn.classList.remove('listening');
+      if (txt) txt.textContent = dict.btnSpeak;
+
+      const text = (recognizedText || '').trim();
+      if (text && inputEl) {
+        inputEl.value = text;
+        inputEl.focus();
+        if (fb) fb.textContent = customFeedback || `Recognized: "${text}" — edit or tap Send.`;
+      } else if (inputEl && inputEl.value.trim()) {
+        inputEl.focus();
+        if (fb) fb.textContent = customFeedback || 'Ready to edit or tap Send.';
+      } else {
+        if (fb) fb.textContent = customFeedback || 'No speech detected. Tap Speak to try again.';
+      }
+    };
+
+    try {
       let perm = await nativeSpeech.checkPermissions();
       if (!perm || perm.speechRecognition !== 'granted') {
         perm = await nativeSpeech.requestPermissions();
       }
       if (!perm || perm.speechRecognition !== 'granted') {
-        if (fb) fb.textContent = 'Microphone permission denied. Enable Microphone permission in Android App Settings.';
+        if (fb) fb.textContent = 'Microphone permission denied. Enable Microphone permission in Android Settings.';
         return;
       }
 
-      const targetLang = langSpeechCodes[currentLanguage] || 'en-IN';
+      let serviceAvailable = true;
+      try {
+        const avail = await nativeSpeech.available();
+        serviceAvailable = !!(avail && avail.available);
+      } catch (_) {
+        serviceAvailable = false;
+      }
+
       isRecognizing = true;
       if (btn) btn.classList.add('listening');
-      if (txt) txt.textContent = (i18n[currentLanguage] || i18n.en).btnListening || 'Listening...';
+      if (txt) txt.textContent = dict.btnListening || 'Listening...';
+
+      const tryPopupDialog = async () => {
+        await cleanupNativeSpeechListeners();
+        if (sessionId !== nativeSpeechSessionId) return;
+        if (fb) fb.textContent = `Speak now (${targetLang})...`;
+        const popupResult = await nativeSpeech.start({
+          language: targetLang,
+          maxResults: 3,
+          partialResults: false,
+          popup: true
+        });
+        const matchText = (popupResult && Array.isArray(popupResult.matches) && popupResult.matches[0])
+          ? popupResult.matches[0]
+          : latestTranscript;
+        await finalizeNativeVoice(matchText);
+      };
+
+      if (!serviceAvailable) {
+        await tryPopupDialog();
+        return;
+      }
+
+      await cleanupNativeSpeechListeners();
       if (fb) fb.textContent = `Listening (${targetLang})... Speak now.`;
 
-      if (nativeSpeechPartialListener) { try { await nativeSpeechPartialListener.remove(); } catch (_) {} }
-      if (nativeSpeechStateListener) { try { await nativeSpeechStateListener.remove(); } catch (_) {} }
-
       nativeSpeechPartialListener = await nativeSpeech.addListener('partialResults', (data) => {
+        if (sessionId !== nativeSpeechSessionId || finalized) return;
         const text = (data && Array.isArray(data.matches) && data.matches[0]) ? data.matches[0].trim() : '';
-        if (text && inputEl) {
-          inputEl.value = text;
-          if (fb) fb.textContent = `Heard: "${text}" (edit or press Send)`;
+        if (text) {
+          latestTranscript = text;
+          if (inputEl) inputEl.value = text;
+          if (fb) fb.textContent = `Heard: "${text}"`;
         }
       });
 
       nativeSpeechStateListener = await nativeSpeech.addListener('listeningState', (data) => {
+        if (sessionId !== nativeSpeechSessionId || finalized) return;
         if (data && data.status === 'stopped') {
-          isRecognizing = false;
-          if (btn) btn.classList.remove('listening');
-          if (txt) txt.textContent = (i18n[currentLanguage] || i18n.en).btnSpeak;
+          if (nativeSpeechFinalizeTimer) clearTimeout(nativeSpeechFinalizeTimer);
+          // Grace delay allows trailing partialResults packet to flush right after onEndOfSpeech
+          nativeSpeechFinalizeTimer = setTimeout(() => {
+            finalizeNativeVoice(latestTranscript || (inputEl ? inputEl.value : ''));
+          }, 260);
         }
       });
 
-      const result = await nativeSpeech.start({
-        language: targetLang,
-        maxResults: 3,
-        partialResults: true,
-        popup: false
-      });
+      nativeSpeechWatchdogTimer = setTimeout(() => {
+        if (!finalized && sessionId === nativeSpeechSessionId) {
+          stopActiveRecognition(false);
+        }
+      }, 15000);
 
-      isRecognizing = false;
-      if (btn) btn.classList.remove('listening');
-      if (txt) txt.textContent = (i18n[currentLanguage] || i18n.en).btnSpeak;
+      let inlineStartFailed = false;
+      try {
+        const result = await nativeSpeech.start({
+          language: targetLang,
+          maxResults: 3,
+          partialResults: true,
+          popup: false
+        });
+        // With partialResults:true, start() resolves immediately when recognition begins;
+        // only finalize right here if the plugin actually returned matches synchronously.
+        const syncText = (result && Array.isArray(result.matches) && result.matches[0]) ? result.matches[0].trim() : '';
+        if (syncText) {
+          await finalizeNativeVoice(syncText);
+        }
+      } catch (inlineErr) {
+        console.warn('Inline speech recognition failed, switching to Android voice dialog:', inlineErr);
+        inlineStartFailed = true;
+      }
 
-      const finalText = (result && Array.isArray(result.matches) && result.matches[0]) ? result.matches[0].trim() : '';
-      if (finalText && inputEl) {
-        inputEl.value = finalText;
-        inputEl.focus();
-        if (fb) fb.textContent = `Recognized: "${finalText}" — edit or tap Send.`;
-      } else if (inputEl && inputEl.value.trim()) {
-        inputEl.focus();
-        if (fb) fb.textContent = `Ready to edit or tap Send.`;
-      } else {
-        if (fb) fb.textContent = 'No speech detected. Please try again.';
+      if (inlineStartFailed && !finalized && sessionId === nativeSpeechSessionId) {
+        await tryPopupDialog();
       }
     } catch (err) {
       console.error('Native speech recognition error:', err);
-      isRecognizing = false;
-      if (btn) btn.classList.remove('listening');
-      if (txt) txt.textContent = (i18n[currentLanguage] || i18n.en).btnSpeak;
-      if (fb) fb.textContent = 'Voice input error: ' + (err.message || err);
+      if (sessionId === nativeSpeechSessionId) {
+        finalized = true;
+        await cleanupNativeSpeechListeners();
+        isRecognizing = false;
+        if (btn) btn.classList.remove('listening');
+        if (txt) txt.textContent = dict.btnSpeak;
+        if (fb) fb.textContent = 'Voice input error: ' + (err.message || err);
+      }
     }
     return;
   }
@@ -4095,10 +5085,15 @@ window.applyTheme = function(theme) {
   const labelEl = document.getElementById('themeToggleLabel');
   const btnEl   = document.getElementById('themeToggleBtn');
 
+  const dict = (typeof i18n !== 'undefined' && (i18n[currentLanguage] || i18n.en)) || {};
   if (iconEl)  iconEl.innerHTML = lucideIcon(isLight ? 'moon' : 'sun', 15);
-  if (labelEl) labelEl.textContent = isLight ? 'Dark' : 'Bright';
+  if (labelEl) labelEl.textContent = isLight ? (dict.themeDark || 'Dark') : (dict.themeBright || 'Bright');
   const mobileThemeBtn = document.getElementById('themeToggleBtnMobile');
   if (mobileThemeBtn) mobileThemeBtn.innerHTML = lucideIcon(isLight ? 'moon' : 'sun', 14);
+  const settingsThemeBtn = document.getElementById('themeToggleBtnSettings');
+  if (settingsThemeBtn) {
+    settingsThemeBtn.textContent = `${dict.btnSwitchTheme || 'Switch Theme'} (${isLight ? (dict.themeDark || 'Dark') : (dict.themeBright || 'Bright')})`;
+  }
   if (btnEl) {
     btnEl.setAttribute('aria-pressed', String(isLight));
     btnEl.title = isLight ? 'Switch to Dark Mode' : 'Switch to Bright Mode';
@@ -4638,6 +5633,14 @@ async function initOtaUpdater() {
 
 // ── Startup Initialization ────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
+  const entranceEl = document.getElementById('appEntranceOverlay');
+  if (entranceEl) {
+    setTimeout(() => {
+      entranceEl.classList.add('fade-out');
+      setTimeout(() => entranceEl.classList.add('removed'), 480);
+    }, 950);
+  }
+
   await initEmbeddedRuntimeConfig();
   let savedTheme = 'dark';
   try {
